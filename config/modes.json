@@ -1,0 +1,150 @@
+{
+  "_version": "1.0.0",
+  "_description": "Operational amplifier characterization modes and default multiplexer routing codes.",
+  "modes": [
+    {
+      "name": "OPEN_LOOP",
+      "description": "Open-loop differential stage without feedback",
+      "codes": {
+        "src_a": 6,
+        "lvl_a": 7,
+        "src_b": 7,
+        "lvl_b": 7,
+        "out_meas": 0,
+        "fb_route": 0,
+        "fb_res": 0
+      },
+      "flags": {
+        "closed_loop": false,
+        "allows_gain_search": false,
+        "safe_ain3": false
+      }
+    },
+    {
+      "name": "COMPARATOR",
+      "description": "Voltage comparator against reference threshold",
+      "codes": {
+        "src_a": 2,
+        "lvl_a": 7,
+        "src_b": 6,
+        "lvl_b": 7,
+        "out_meas": 0,
+        "fb_route": 0,
+        "fb_res": 0
+      },
+      "flags": {
+        "closed_loop": false,
+        "allows_gain_search": false,
+        "safe_ain3": false
+      }
+    },
+    {
+      "name": "INVERTING",
+      "description": "Inverting amplifier with virtual ground",
+      "codes": {
+        "src_a": 4,
+        "lvl_a": 7,
+        "src_b": 2,
+        "lvl_b": 6,
+        "out_meas": 0,
+        "fb_route": 1,
+        "fb_res": 0
+      },
+      "flags": {
+        "closed_loop": true,
+        "allows_gain_search": true,
+        "safe_ain3": true
+      }
+    },
+    {
+      "name": "NON_INVERTING",
+      "description": "Non-inverting closed-loop voltage amplifier",
+      "codes": {
+        "src_a": 2,
+        "lvl_a": 7,
+        "src_b": 4,
+        "lvl_b": 6,
+        "out_meas": 0,
+        "fb_route": 1,
+        "fb_res": 0
+      },
+      "flags": {
+        "closed_loop": true,
+        "allows_gain_search": true,
+        "safe_ain3": true
+      }
+    },
+    {
+      "name": "FOLLOWER",
+      "description": "Unity-gain voltage follower (buffer)",
+      "codes": {
+        "src_a": 2,
+        "lvl_a": 7,
+        "src_b": 1,
+        "lvl_b": 7,
+        "out_meas": 0,
+        "fb_route": 1,
+        "fb_res": 7
+      },
+      "flags": {
+        "closed_loop": true,
+        "allows_gain_search": false,
+        "safe_ain3": true
+      }
+    },
+    {
+      "name": "SCHMITT_INV",
+      "description": "Inverting Schmitt trigger with positive feedback hysteresis",
+      "codes": {
+        "src_a": 6,
+        "lvl_a": 7,
+        "src_b": 2,
+        "lvl_b": 7,
+        "out_meas": 0,
+        "fb_route": 2,
+        "fb_res": 0
+      },
+      "flags": {
+        "closed_loop": false,
+        "allows_gain_search": false,
+        "safe_ain3": false
+      }
+    },
+    {
+      "name": "PRECISION_RECTIFIER",
+      "description": "Half-wave rectifier via diode D4 in negative feedback path",
+      "codes": {
+        "src_a": 4,
+        "lvl_a": 7,
+        "src_b": 2,
+        "lvl_b": 6,
+        "out_meas": 0,
+        "fb_route": 3,
+        "fb_res": 0
+      },
+      "flags": {
+        "closed_loop": true,
+        "allows_gain_search": true,
+        "safe_ain3": true
+      }
+    },
+    {
+      "name": "MANUAL",
+      "description": "Manual direct multiplexer channel addressing",
+      "codes": {
+        "src_a": 1,
+        "lvl_a": 0,
+        "src_b": 1,
+        "lvl_b": 0,
+        "out_meas": 0,
+        "fb_route": 0,
+        "fb_res": 0
+      },
+      "flags": {
+        "closed_loop": false,
+        "allows_gain_search": false,
+        "safe_ain3": false
+      }
+    }
+  ]
+}

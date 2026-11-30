@@ -1,0 +1,142 @@
+{
+  "_version": "1.1.0",
+  "_description": "Hardware calibration, component values, and electrical limits for Op-Amp Characterization Bench.",
+  "opamp": {
+    "model": "LM741",
+    "package": "DIP-8",
+    "vcc_pos_v": 15.0,
+    "vcc_neg_v": -15.0,
+    "vsat_pos_v": 12.5,
+    "_vsat_pos_v_comment": "Nominal saturation voltage under light load (~10k); refined via calibration",
+    "vsat_neg_v": -12.5,
+    "_vsat_neg_v_comment": "Nominal negative saturation voltage under light load (~10k); refined via calibration",
+    "vos_typical_mv": 1.0,
+    "vos_max_mv": 5.0,
+    "open_loop_gain_typical": 200000,
+    "gbw_mhz": 1.0,
+    "slew_rate_v_per_us": 0.5,
+    "short_circuit_current_ma": 25.0
+  },
+  "resistors": {
+    "ladder_values_ohms": {
+      "c0": 100000.0,
+      "c1": 330000.0,
+      "c2": 1000000.0,
+      "c3": 220000.0,
+      "c4": 3300.0,
+      "c5": 470000.0,
+      "c6": 10000.0,
+      "c7": 1000.0
+    },
+    "level_b_u6_taps_ohms": [
+      100000.0,
+      330000.0,
+      1000000.0,
+      220000.0,
+      3300.0,
+      470000.0,
+      10000.0,
+      0.0
+    ],
+    "_level_b_u6_comment": "Taps 0..6 correspond to C0..C6; Tap 7 is direct copper trace (0 ohm)",
+    "level_a_u8_taps_ohms": [
+      100000.0,
+      330000.0,
+      1000000.0,
+      220000.0,
+      3300.0,
+      470000.0,
+      10000.0,
+      0.0
+    ],
+    "_level_a_u8_comment": "Taps 0..6 correspond to C0..C6; Tap 7 is direct copper trace (0 ohm)",
+    "feedback_res_u9_taps_ohms": [
+      100000.0,
+      330000.0,
+      1000000.0,
+      220000.0,
+      3300.0,
+      470000.0,
+      10000.0,
+      0.0
+    ],
+    "_feedback_res_u9_comment": "Taps 0..6 correspond to C0..C6; Tap 7 is direct copper trace (0 ohm)",
+    "out_meas_u2_taps_ohms": [
+      100000.0,
+      330000.0,
+      1000000.0,
+      220000.0,
+      3300.0,
+      470000.0,
+      10000.0,
+      1000.0
+    ],
+    "_out_meas_u2_comment": "Taps 0..7 correspond to C0..C7 (R2..R9 in schematic)",
+    "ground_legs_ohms": {
+      "r17_inverting_gnd": 10000.0,
+      "r25_non_inverting_gnd": 10000.0,
+      "r1_out_meas_gnd": 10000.0,
+      "_comment": "Confirmed 10k 0805 resistors R17, R25, R1 in schematic"
+    }
+  },
+  "diodes": {
+    "d1_zener": {
+      "breakdown_voltage_v": 4.7,
+      "forward_drop_v": 0.7,
+      "_comment": "Standard 4.7V Zener diode clamp on AIN0 measurement node"
+    },
+    "d2_schottky_source_b": {
+      "forward_drop_v": 0.3,
+      "_comment": "Low DropOut Schottky diode D2 forward drop"
+    },
+    "d3_schottky_source_a": {
+      "forward_drop_v": 0.3,
+      "_comment": "Low DropOut Schottky diode D3 forward drop"
+    },
+    "d4_feedback_neg": {
+      "forward_drop_v": 0.65,
+      "_comment": "Standard silicon diode D4 in negative feedback path (U10 Ch 3)"
+    },
+    "d5_feedback_pos": {
+      "forward_drop_v": 0.65,
+      "_comment": "Standard silicon diode D5 in positive feedback path (U10 Ch 4)"
+    }
+  },
+  "intermediate_voltages": {
+    "channel_6_intermediate_vol_1_v": 3.3,
+    "channel_7_intermediate_vol_3_v": 2.5
+  },
+  "cd74hc4067": {
+    "vcc_v": 5.0,
+    "ron_typical_ohms": 70.0,
+    "ron_max_ohms": 120.0,
+    "analog_input_min_v": -0.5,
+    "analog_input_max_v": 5.5,
+    "channel_count": 16,
+    "used_channels": 8
+  },
+  "ads1115": {
+    "default_i2c_addr": "0x48",
+    "v_analog_min_v": -0.3,
+    "v_analog_max_v": 5.3,
+    "default_pga": "4.096V",
+    "default_sps": 128,
+    "lsb_pga_4096_mv": 0.125,
+    "lsb_pga_6144_mv": 0.1875,
+    "channels": {
+      "ain0": "scaled_vout",
+      "ain1": "vol_gen_att_1_plus_vin",
+      "ain2": "vol_gen_att_2_minus_vin",
+      "ain3": "vout_atten_1_fb"
+    }
+  },
+  "safety_limits": {
+    "adc_safe_max_v": 5.0,
+    "adc_safe_min_v": 0.0,
+    "mux_safe_max_v": 5.0,
+    "mux_safe_min_v": 0.0,
+    "settle_us": 1000,
+    "watchdog_timeout_ms": 5000,
+    "ain3_sample_allowed_in_open_loop": false
+  }
+}

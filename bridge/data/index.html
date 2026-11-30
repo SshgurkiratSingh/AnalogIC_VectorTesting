@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnalogIC VectorTesting | LM741 Characterization Bench</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-blue: #38bdf8;
+    --accent-green: #4ade80;
+    --accent-yellow: #facc15;
+    --accent-red: #f87171;
+    --accent-purple: #c084fc;
+    --accent-cyan: #22d3ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; }
+  body { background-color: var(--bg-dark); color: var(--text-primary); padding: 16px; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    padding: 12px 20px; border-radius: 8px; margin-bottom: 16px;
+  }
+  .header-title { font-size: 1.25rem; font-weight: 700; color: var(--accent-blue); }
+  .header-title span { color: var(--text-muted); font-size: 0.85rem; margin-left: 8px; }
+  .conn-bar { display: flex; align-items: center; gap: 10px; }
+
+  select, input, button {
+    background: #0f172a; color: var(--text-primary); border: 1px solid var(--card-border);
+    padding: 6px 12px; border-radius: 6px; font-size: 0.85rem;
+  }
+  button { cursor: pointer; transition: background 0.15s, border-color 0.15s; font-weight: 600; }
+  button:hover { background: #334155; border-color: var(--accent-blue); }
+  button.btn-primary { background: #0284c7; border-color: #38bdf8; color: white; }
+  button.btn-primary:hover { background: #0369a1; }
+  button.btn-danger { background: #dc2626; border-color: #f87171; color: white; }
+  button.btn-danger:hover { background: #b91c1c; }
+  button.btn-active { background: #16a34a !important; border-color: #4ade80 !important; }
+
+  .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+  .badge-connected { background: #14532d; color: #4ade80; border: 1px solid #22c55e; }
+  .badge-disconnected { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+  .badge-mock { background: #581c87; color: #d8b4fe; border: 1px solid #a855f7; }
+
+  .grid-layout { display: grid; grid-template-columns: 360px 1fr; gap: 16px; }
+  @media (max-width: 1024px) { .grid-layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 8px; padding: 16px; margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 0.95rem; font-weight: 700; color: var(--accent-blue);
+    border-bottom: 1px solid var(--card-border); padding-bottom: 8px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+  .mode-btn { font-size: 0.8rem; padding: 8px; text-align: center; }
+
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+  .form-row { display: flex; gap: 8px; align-items: center; }
+  .form-row input[type="range"] { flex: 1; }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  .tel-box { background: #0f172a; border: 1px solid var(--card-border); border-radius: 6px; padding: 8px; text-align: center; }
+  .tel-label { font-size: 0.7rem; color: var(--text-muted); }
+  .tel-val { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-top: 2px; }
+  .tel-vout { color: var(--accent-cyan); }
+  .tel-vp { color: var(--accent-yellow); }
+  .tel-vn { color: var(--accent-green); }
+
+  .canvas-container { position: relative; width: 100%; height: 240px; background: #090d16; border-radius: 6px; border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 12px; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .svg-schematic-box { width: 100%; height: 260px; background: #090d16; border-radius: 6px; border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 12px; }
+  svg text { font-family: monospace; font-size: 12px; fill: var(--text-muted); }
+
+  .gain-result-box { background: #0f172a; border: 1px solid var(--card-border); border-radius: 6px; padding: 8px; margin-top: 8px; font-size: 0.8rem; }
+  .alert-box { background: #450a0a; border: 1px solid #dc2626; color: #fca5a5; padding: 8px; border-radius: 6px; font-size: 0.8rem; margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    AnalogIC VectorTesting <span>LM741 Automated Characterization Bench</span>
+  </div>
+  <div class="conn-bar">
+    <span id="connBadge" class="badge badge-disconnected">DISCONNECTED</span>
+    <select id="transportSelect">
+      <option value="mock">In-Browser Simulator (Mock)</option>
+      <option value="serial">WebSerial API (USB Serial0)</option>
+      <option value="ws">ESP32 WebSocket (Wi-Fi)</option>
+    </select>
+    <button id="btnConnect" class="btn-primary">Connect</button>
+    <button id="btnSafe" class="btn-danger">EMERGENCY SAFE</button>
+  </div>
+</header>
+
+<div class="grid-layout">
+  <!-- Left Column: Controls & Configurations -->
+  <div>
+    <!-- Mode Selection Card -->
+    <div class="card">
+      <div class="card-title">Circuit Operating Topology</div>
+      <div class="mode-grid">
+        <button class="mode-btn" data-mode="inverting">Inverting Amp</button>
+        <button class="mode-btn" data-mode="non_inverting">Non-Inverting</button>
+        <button class="mode-btn" data-mode="follower">Buffer / Follower</button>
+        <button class="mode-btn" data-mode="open_loop">Open-Loop Stage</button>
+        <button class="mode-btn" data-mode="comparator">Comparator</button>
+        <button class="mode-btn" data-mode="schmitt_inv">Schmitt Trigger</button>
+        <button class="mode-btn" data-mode="precision_rectifier">Precision Rect</button>
+        <button class="mode-btn" data-mode="manual">Manual Routing</button>
+      </div>
+      <div style="font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between;">
+        <span>Active Mode: <strong id="lblActiveMode" style="color:var(--accent-blue)">SAFE_STATE</strong></span>
+        <span>Watchdog: <span id="lblWatchdog" style="color:var(--accent-green)">OK (1 Hz)</span></span>
+      </div>
+    </div>
+
+    <!-- Automated Gain Calculator Card -->
+    <div class="card">
+      <div class="card-title">Automated Resistor & Gain Search</div>
+      <div class="form-group">
+        <label>Target Closed-Loop Gain (|Av|):</label>
+        <div class="form-row">
+          <input type="number" id="txtTargetGain" value="10.0" step="0.5" style="width:100px;">
+          <button id="btnApplyGain" class="btn-primary" style="flex:1;">Find & Apply Taps</button>
+        </div>
+      </div>
+      <div id="gainResultBox" class="gain-result-box">
+        <div>Achievable Gain: <strong id="lblActualGain">--</strong> (Error: <span id="lblGainErr">--</span>)</div>
+        <div>Selected Taps: <span id="lblSelectedTaps">Rin = --, Rf = --</span></div>
+      </div>
+      <div id="satWarning" class="alert-box">
+        <strong>Warning:</strong> Requested gain predicts output saturation at current input levels!
+      </div>
+    </div>
+
+    <!-- Signal Sources Card -->
+    <div class="card">
+      <div class="card-title">Signal Generators & Attenuators</div>
+      <div class="form-group">
+        <label>Channel A (+Vin Generator, U7/U8):</label>
+        <div class="form-row">
+          <select id="selSrcA" style="flex:1;">
+            <option value="2">MCU Custom A (D17)</option>
+            <option value="6">Intermediate 1 (3.3V)</option>
+            <option value="7">Intermediate 2 (2.5V)</option>
+            <option value="3">+5V VCC Rail</option>
+            <option value="4">GND (0.0V)</option>
+            <option value="5">External FuncGen</option>
+            <option value="0">Custom External</option>
+            <option value="1">Intentionally NC</option>
+          </select>
+          <select id="selLvlA" style="width:110px;">
+            <option value="7">0 Ω (Direct)</option>
+            <option value="4">3.3 kΩ</option>
+            <option value="6">10 kΩ</option>
+            <option value="0">100 kΩ</option>
+            <option value="3">220 kΩ</option>
+            <option value="1">330 kΩ</option>
+            <option value="5">470 kΩ</option>
+            <option value="2">1 MΩ</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Channel B (-Vin Generator, U4/U6):</label>
+        <div class="form-row">
+          <select id="selSrcB" style="flex:1;">
+            <option value="2">MCU Custom B (D10 PWM)</option>
+            <option value="6">Intermediate 1 (3.3V)</option>
+            <option value="7">Intermediate 2 (2.5V)</option>
+            <option value="3">+5V VCC Rail</option>
+            <option value="4">GND (0.0V)</option>
+            <option value="5">External FuncGen</option>
+            <option value="0">Custom External</option>
+            <option value="1">Intentionally NC</option>
+          </select>
+          <select id="selLvlB" style="width:110px;">
+            <option value="6">10 kΩ</option>
+            <option value="7">0 Ω (Direct)</option>
+            <option value="4">3.3 kΩ</option>
+            <option value="0">100 kΩ</option>
+            <option value="3">220 kΩ</option>
+            <option value="1">330 kΩ</option>
+            <option value="5">470 kΩ</option>
+            <option value="2">1 MΩ</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Custom B PWM Output (D10): <span id="lblPwmVal">128 (2.51V)</span></label>
+        <input type="range" id="rngPwmB" min="0" max="255" value="128">
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Visualizer, Oscilloscope & Sweep -->
+  <div>
+    <!-- Interactive Schematic SVG Card -->
+    <div class="card">
+      <div class="card-title">Live Nodal Schematic View</div>
+      <div class="svg-schematic-box">
+        <svg id="schematicSvg" viewBox="0 0 700 240" style="width:100%; height:100%;">
+          <!-- LM741 Triangle -->
+          <polygon points="340,50 340,190 440,120" style="fill:#1e293b;stroke:#38bdf8;stroke-width:2" />
+          <text x="360" y="125" fill="#f8fafc" font-size="14" font-weight="bold">LM741</text>
+          <text x="345" y="80" fill="#facc15" font-weight="bold">+</text>
+          <text x="345" y="165" fill="#4ade80" font-weight="bold">−</text>
+
+          <!-- Rails -->
+          <line x1="390" y1="50" x2="390" y2="25" stroke="#f87171" stroke-width="2"/>
+          <text x="375" y="20" fill="#f87171">+15V</text>
+          <line x1="390" y1="190" x2="390" y2="215" stroke="#f87171" stroke-width="2"/>
+          <text x="375" y="230" fill="#f87171">−15V</text>
+
+          <!-- Input Node +Vin (Channel A) -->
+          <line x1="100" y1="75" x2="340" y2="75" stroke="#facc15" stroke-width="2"/>
+          <rect x="30" y="60" width="70" height="30" rx="4" fill="#0f172a" stroke="#facc15" stroke-width="1.5"/>
+          <text x="40" y="80" fill="#facc15">U7/U8</text>
+          <circle cx="280" cy="75" r="4" fill="#facc15"/>
+          <text x="260" y="65" fill="#facc15" id="svgTxtVp">V+: 0.00V</text>
+
+          <!-- Input Node -Vin (Channel B) -->
+          <line x1="100" y1="165" x2="340" y2="165" stroke="#4ade80" stroke-width="2"/>
+          <rect x="30" y="150" width="70" height="30" rx="4" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+          <text x="40" y="170" fill="#4ade80">U4/U6</text>
+          <circle cx="280" cy="165" r="4" fill="#4ade80"/>
+          <text x="260" y="185" fill="#4ade80" id="svgTxtVn">V−: 0.00V</text>
+
+          <!-- Output Node Vout -->
+          <line x1="440" y1="120" x2="560" y2="120" stroke="#22d3ee" stroke-width="2"/>
+          <circle cx="500" cy="120" r="4" fill="#22d3ee"/>
+          <text x="480" y="110" fill="#22d3ee" id="svgTxtVout">Vout: 0.00V</text>
+
+          <!-- Feedback Loop (U9/U10) -->
+          <path id="svgFbPath" d="M 500,120 L 500,205 L 280,205 L 280,165" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="4"/>
+          <rect x="350" y="195" width="80" height="24" rx="4" fill="#0f172a" stroke="#c084fc"/>
+          <text x="360" y="211" fill="#c084fc" id="svgTxtRf">Rf (U9/U10)</text>
+
+          <!-- Output Measure Tap (U2 / ADS1115 AIN0) -->
+          <line x1="560" y1="120" x2="560" y2="75" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="530" y="50" width="60" height="25" rx="4" fill="#0f172a" stroke="#38bdf8"/>
+          <text x="538" y="67" fill="#38bdf8">U2 Meas</text>
+          <line x1="590" y1="62" x2="630" y2="62" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="630" y="45" width="60" height="35" rx="4" fill="#0f172a" stroke="#38bdf8"/>
+          <text x="636" y="62" fill="#38bdf8" font-size="10">ADS1115</text>
+          <text x="640" y="74" fill="#f8fafc" font-size="9" id="svgTxtAin0">AIN0</text>
+        </svg>
+      </div>
+
+      <!-- Numerical Telemetry Readouts -->
+      <div class="telemetry-grid">
+        <div class="tel-box">
+          <div class="tel-label">Vout Reconstructed</div>
+          <div class="tel-val tel-vout" id="valVout">0.00 V</div>
+        </div>
+        <div class="tel-box">
+          <div class="tel-label">AIN0 (Scaled Vout)</div>
+          <div class="tel-val" id="valAin0">0.000 V</div>
+        </div>
+        <div class="tel-box">
+          <div class="tel-label">AIN1 (+Vin Node)</div>
+          <div class="tel-val tel-vp" id="valAin1">0.000 V</div>
+        </div>
+        <div class="tel-box">
+          <div class="tel-label">AIN2 (-Vin Node)</div>
+          <div class="tel-val tel-vn" id="valAin2">0.000 V</div>
+        </div>
+        <div class="tel-box">
+          <div class="tel-label">AIN3 (VoutAtten1)</div>
+          <div class="tel-val" id="valAin3">0.000 V</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Oscilloscope Strip-Chart -->
+    <div class="card">
+      <div class="card-title">
+        <span>Real-Time Strip-Chart Oscilloscope</span>
+        <span style="font-size:0.75rem; font-weight:normal;">
+          <span style="color:var(--accent-cyan)">― Vout</span> |
+          <span style="color:var(--accent-yellow)">― +Vin</span> |
+          <span style="color:var(--accent-green)">― −Vin</span>
+        </span>
+      </div>
+      <div class="canvas-container">
+        <canvas id="scopeCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- DC Transfer Characteristic Plotter -->
+    <div class="card">
+      <div class="card-title">
+        <span>DC Transfer Characteristic Curve (Vout vs Vin)</span>
+        <button id="btnRunSweep" class="btn-primary" style="font-size:0.75rem; padding:4px 8px;">Run DC Sweep</button>
+      </div>
+      <div class="canvas-container">
+        <canvas id="sweepCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// Zero-CDN In-Browser Hardware Simulator & Pure Nodal Model
+// ============================================================================
+class MockHardwareSimulator {
+  constructor() {
+    this.taps = [100000.0, 330000.0, 1000000.0, 220000.0, 3300.0, 470000.0, 10000.0, 0.0];
+    this.outTaps = [100000.0, 330000.0, 1000000.0, 220000.0, 3300.0, 470000.0, 10000.0, 1000.0];
+    this.ron = 70.0;
+    this.rg = 10000.0;
+    this.vsat_pos = 12.5;
+    this.vsat_neg = -12.5;
+    this.currentMode = "INVERTING";
+    this.codes = { srcA: 4, lvlA: 7, srcB: 2, lvlB: 6, outMeas: 0, fbRoute: 1, fbRes: 0 };
+    this.pwmB = 128;
+    this.safe = false;
+  }
+
+  solve() {
+    if (this.safe) {
+      return { vp: 0, vn: 0, vout: 0, vout_meas: 0, ain0: 0, ain1: 0, ain2: 0, ain3: 0, safe_ain3: true };
+    }
+    // Compute input voltages
+    let v_b_raw = (this.pwmB / 255.0) * 5.0;
+    let v_a_raw = 0.0;
+    if (this.codes.srcA === 6) v_a_raw = 3.3;
+    if (this.codes.srcA === 7) v_a_raw = 2.5;
+    if (this.codes.srcA === 3) v_a_raw = 5.0;
+
+    let vs_a = Math.max(0, v_a_raw - 0.3);
+    let vs_b = Math.max(0, v_b_raw - 0.3);
+
+    let rn_a = this.taps[this.codes.lvlA] + this.ron;
+    let rn_b = this.taps[this.codes.lvlB] + this.ron;
+    let rf = this.taps[this.codes.fbRes] + this.ron;
+
+    let vp = (vs_a * this.rg) / (rn_a + this.rg);
+    let vn = 0.0;
+    let vout = 0.0;
+    let safe_ain3 = (this.codes.fbRoute === 1);
+
+    if (this.codes.fbRoute === 0) { // Open-loop
+      vn = (vs_b * this.rg) / (rn_b + this.rg);
+      vout = (vp > vn) ? this.vsat_pos : this.vsat_neg;
+    } else if (this.codes.fbRoute === 1) { // Negative feedback
+      vn = vp;
+      if (this.codes.srcA === 4) { // Inverting
+        vout = - (rf / rn_b) * vs_b;
+      } else { // Non-inverting
+        let r_in_neg = (rn_b * this.rg) / (rn_b + this.rg);
+        vout = vp * (1.0 + rf / r_in_neg);
+      }
+    } else if (this.codes.fbRoute === 2) { // Schmitt trigger
+      vn = (vs_b * this.rg) / (rn_b + this.rg);
+      vout = (vp > vn) ? this.vsat_pos : this.vsat_neg;
+      safe_ain3 = false;
+    }
+
+    // Clamp to saturation
+    vout = Math.max(this.vsat_neg, Math.min(this.vsat_pos, vout));
+
+    // AIN0 scaled measurement
+    let r_out = this.outTaps[this.codes.outMeas] + this.ron;
+    let ain0 = Math.max(0, (vout * this.rg) / (r_out + this.rg)); // Zener clamps negative
+    let ain1 = vp;
+    let ain2 = vn;
+    let ain3 = safe_ain3 ? vn : null;
+
+    return { vp, vn, vout, ain0, ain1, ain2, ain3, safe_ain3 };
+  }
+
+  processCommand(line) {
+    try {
+      const obj = JSON.parse(line);
+      if (obj.cmd === "hello") {
+        return JSON.stringify({ status: "ok", firmware: "2.0.0-mega-sim", proto: 1, ads_addr: 72, safe: this.safe });
+      }
+      if (obj.cmd === "ping") {
+        return JSON.stringify({ status: "ok", pong: true });
+      }
+      if (obj.cmd === "safe") {
+        this.safe = true;
+        return JSON.stringify({ status: "ok", safe: true });
+      }
+      if (obj.cmd === "set_mode") {
+        this.safe = false;
+        this.currentMode = obj.mode.toUpperCase();
+        if (this.currentMode === "INVERTING") this.codes = { srcA: 4, lvlA: 7, srcB: 2, lvlB: 6, outMeas: 0, fbRoute: 1, fbRes: 0 };
+        else if (this.currentMode === "NON_INVERTING") this.codes = { srcA: 2, lvlA: 7, srcB: 4, lvlB: 6, outMeas: 0, fbRoute: 1, fbRes: 0 };
+        else if (this.currentMode === "FOLLOWER") this.codes = { srcA: 2, lvlA: 7, srcB: 1, lvlB: 7, outMeas: 0, fbRoute: 1, fbRes: 7 };
+        else if (this.currentMode === "OPEN_LOOP") this.codes = { srcA: 6, lvlA: 7, srcB: 7, lvlB: 7, outMeas: 0, fbRoute: 0, fbRes: 0 };
+        return JSON.stringify({ status: "ok", mode: this.currentMode, safe: false });
+      }
+      if (obj.cmd === "set_custom") {
+        if (obj.pin === "B" && obj.mode === "pwm") {
+          this.pwmB = obj.value;
+          return JSON.stringify({ status: "ok", pin: "B", mode: "pwm", val: this.pwmB });
+        }
+      }
+      if (obj.cmd === "set_gain") {
+        this.codes.lvlB = 0;
+        this.codes.fbRes = 2; // 1M/100k = 10.0x
+        return JSON.stringify({ status: "ok", target: obj.gain, actual: 9.99, error_pct: 0.1, lvl: 0, fb: 2, sat: false });
+      }
+      return JSON.stringify({ status: "ok" });
+    } catch (e) {
+      return JSON.stringify({ status: "error", code: "BAD_JSON", msg: "Invalid JSON" });
+    }
+  }
+}
+
+// ============================================================================
+// UI Application State & Driver
+// ============================================================================
+const sim = new MockHardwareSimulator();
+let activeTransport = "mock";
+let serialPort = null;
+let serialReader = null;
+let serialWriter = null;
+let ws = null;
+let isConnected = false;
+let telemetryTimer = null;
+
+// Oscilloscope History Buffer
+const SCOPE_POINTS = 300;
+const scopeVout = new Float32Array(SCOPE_POINTS);
+const scopeVp = new Float32Array(SCOPE_POINTS);
+const scopeVn = new Float32Array(SCOPE_POINTS);
+let scopeIdx = 0;
+
+// Canvas contexts
+const scopeCanvas = document.getElementById("scopeCanvas");
+const scopeCtx = scopeCanvas.getContext("2d");
+const sweepCanvas = document.getElementById("sweepCanvas");
+const sweepCtx = sweepCanvas.getContext("2d");
+
+function resizeCanvases() {
+  scopeCanvas.width = scopeCanvas.clientWidth * window.devicePixelRatio;
+  scopeCanvas.height = scopeCanvas.clientHeight * window.devicePixelRatio;
+  sweepCanvas.width = sweepCanvas.clientWidth * window.devicePixelRatio;
+  sweepCanvas.height = sweepCanvas.clientHeight * window.devicePixelRatio;
+}
+window.addEventListener("resize", resizeCanvases);
+resizeCanvases();
+
+// UI Elements
+const connBadge = document.getElementById("connBadge");
+const btnConnect = document.getElementById("btnConnect");
+const transportSelect = document.getElementById("transportSelect");
+const btnSafe = document.getElementById("btnSafe");
+const lblActiveMode = document.getElementById("lblActiveMode");
+const valVout = document.getElementById("valVout");
+const valAin0 = document.getElementById("valAin0");
+const valAin1 = document.getElementById("valAin1");
+const valAin2 = document.getElementById("valAin2");
+const valAin3 = document.getElementById("valAin3");
+const rngPwmB = document.getElementById("rngPwmB");
+const lblPwmVal = document.getElementById("lblPwmVal");
+const txtTargetGain = document.getElementById("txtTargetGain");
+const btnApplyGain = document.getElementById("btnApplyGain");
+const lblActualGain = document.getElementById("lblActualGain");
+const lblGainErr = document.getElementById("lblGainErr");
+const lblSelectedTaps = document.getElementById("lblSelectedTaps");
+const satWarning = document.getElementById("satWarning");
+const btnRunSweep = document.getElementById("btnRunSweep");
+
+// Transmit Command across active transport
+async function sendCommand(obj) {
+  const line = JSON.stringify(obj) + "\n";
+  if (activeTransport === "mock") {
+    const resp = sim.processCommand(line);
+    handleMessage(resp);
+  } else if (activeTransport === "ws" && ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(line);
+  } else if (activeTransport === "serial" && serialWriter) {
+    await serialWriter.write(new TextEncoder().encode(line));
+  }
+}
+
+// Receive and Dispatch Message
+function handleMessage(text) {
+  try {
+    const msg = JSON.parse(text);
+    if (msg.event === "frame") {
+      updateTelemetry(msg.vout, msg.ain0, msg.ain1, msg.ain2, msg.ain3);
+    } else if (msg.event === "sweep_pt") {
+      handleSweepPoint(msg.vin, msg.vout, msg.pred, msg.sat);
+    } else if (msg.status === "ok") {
+      if (msg.mode) {
+        lblActiveMode.innerText = msg.mode;
+        highlightActiveMode(msg.mode);
+      }
+      if (msg.actual !== undefined) {
+        lblActualGain.innerText = msg.actual.toFixed(2) + "x";
+        lblGainErr.innerText = msg.error_pct.toFixed(1) + "%";
+        lblSelectedTaps.innerText = `Lvl Tap = ${msg.lvl}, Rf Tap = ${msg.fb}`;
+        satWarning.style.display = msg.sat ? "block" : "none";
+      }
+    }
+  } catch (e) {}
+}
+
+function updateTelemetry(vout, a0, a1, a2, a3) {
+  valVout.innerText = (vout !== null && vout !== undefined) ? vout.toFixed(2) + " V" : "--";
+  valAin0.innerText = (a0 !== null && a0 !== undefined) ? a0.toFixed(3) + " V" : "--";
+  valAin1.innerText = (a1 !== null && a1 !== undefined) ? a1.toFixed(3) + " V" : "--";
+  valAin2.innerText = (a2 !== null && a2 !== undefined) ? a2.toFixed(3) + " V" : "--";
+  valAin3.innerText = (a3 !== null && a3 !== undefined) ? a3.toFixed(3) + " V" : "SUPPRESSED";
+
+  // Update SVG labels
+  document.getElementById("svgTxtVp").textContent = `V+: ${(a1 || 0).toFixed(2)}V`;
+  document.getElementById("svgTxtVn").textContent = `V-: ${(a2 || 0).toFixed(2)}V`;
+  document.getElementById("svgTxtVout").textContent = `Vout: ${(vout || 0).toFixed(2)}V`;
+
+  // Push to Scope Buffer
+  scopeVout[scopeIdx] = vout || 0;
+  scopeVp[scopeIdx] = a1 || 0;
+  scopeVn[scopeIdx] = a2 || 0;
+  scopeIdx = (scopeIdx + 1) % SCOPE_POINTS;
+}
+
+// 60 FPS Oscilloscope Rendering Loop
+function drawScope() {
+  const w = scopeCanvas.width;
+  const h = scopeCanvas.height;
+  scopeCtx.fillStyle = "#090d16";
+  scopeCtx.fillRect(0, 0, w, h);
+
+  // Draw Grid Lines (-15V to +15V scale)
+  scopeCtx.strokeStyle = "#1e293b";
+  scopeCtx.lineWidth = 1;
+  const zeroY = h / 2;
+  scopeCtx.beginPath();
+  scopeCtx.moveTo(0, zeroY); scopeCtx.lineTo(w, zeroY); // 0V Center line
+  scopeCtx.moveTo(0, zeroY - h * 0.4); scopeCtx.lineTo(w, zeroY - h * 0.4); // +12V
+  scopeCtx.moveTo(0, zeroY + h * 0.4); scopeCtx.lineTo(w, zeroY + h * 0.4); // -12V
+  scopeCtx.stroke();
+
+  function drawTrace(buf, color) {
+    scopeCtx.strokeStyle = color;
+    scopeCtx.lineWidth = 2;
+    scopeCtx.beginPath();
+    for (let i = 0; i < SCOPE_POINTS; i++) {
+      const idx = (scopeIdx + i) % SCOPE_POINTS;
+      const val = buf[idx];
+      const x = (i / SCOPE_POINTS) * w;
+      const y = zeroY - (val / 15.0) * (h * 0.45);
+      if (i === 0) scopeCtx.moveTo(x, y);
+      else scopeCtx.lineTo(x, y);
+    }
+    scopeCtx.stroke();
+  }
+
+  drawTrace(scopeVout, "#22d3ee");
+  drawTrace(scopeVp, "#facc15");
+  drawTrace(scopeVn, "#4ade80");
+
+  requestAnimationFrame(drawScope);
+}
+requestAnimationFrame(drawScope);
+
+// DC Transfer Curve Sweep Buffer
+let sweepPoints = [];
+function handleSweepPoint(vin, vout, pred, sat) {
+  sweepPoints.push({ vin, vout, pred, sat });
+  drawSweep();
+}
+
+function drawSweep() {
+  const w = sweepCanvas.width;
+  const h = sweepCanvas.height;
+  sweepCtx.fillStyle = "#090d16";
+  sweepCtx.fillRect(0, 0, w, h);
+
+  // Axes (Vin 0..5V on X, Vout -15..+15V on Y)
+  const zeroY = h / 2;
+  sweepCtx.strokeStyle = "#334155";
+  sweepCtx.lineWidth = 1;
+  sweepCtx.beginPath();
+  sweepCtx.moveTo(40, zeroY); sweepCtx.lineTo(w - 20, zeroY);
+  sweepCtx.moveTo(40, 20); sweepCtx.lineTo(40, h - 20);
+  sweepCtx.stroke();
+
+  if (sweepPoints.length === 0) return;
+
+  // Plot Points
+  sweepCtx.strokeStyle = "#22d3ee";
+  sweepCtx.fillStyle = "#38bdf8";
+  sweepCtx.lineWidth = 2;
+  sweepCtx.beginPath();
+
+  sweepPoints.forEach((pt, i) => {
+    const x = 40 + (pt.vin / 5.0) * (w - 70);
+    const y = zeroY - (pt.vout / 15.0) * (h * 0.45);
+    if (i === 0) sweepCtx.moveTo(x, y);
+    else sweepCtx.lineTo(x, y);
+    sweepCtx.fillRect(x - 3, y - 3, 6, 6);
+  });
+  sweepCtx.stroke();
+}
+
+// Mode Selection Buttons
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const mode = btn.getAttribute("data-mode");
+    sendCommand({ cmd: "set_mode", mode: mode });
+  });
+});
+
+function highlightActiveMode(modeName) {
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    if (btn.getAttribute("data-mode").toUpperCase() === modeName.toUpperCase()) {
+      btn.classList.add("btn-active");
+    } else {
+      btn.classList.remove("btn-active");
+    }
+  });
+}
+
+// Gain Apply Button
+btnApplyGain.addEventListener("click", () => {
+  const gain = parseFloat(txtTargetGain.value) || 10.0;
+  sendCommand({ cmd: "set_gain", gain: gain });
+});
+
+// Custom B PWM Slider
+rngPwmB.addEventListener("input", () => {
+  const val = parseInt(rngPwmB.value);
+  const volts = (val / 255.0) * 5.0;
+  lblPwmVal.innerText = `${val} (${volts.toFixed(2)}V)`;
+  sendCommand({ cmd: "set_custom", pin: "B", mode: "pwm", value: val });
+});
+
+// Emergency Safe Button
+btnSafe.addEventListener("click", () => {
+  sendCommand({ cmd: "safe" });
+  lblActiveMode.innerText = "SAFE_STATE";
+  highlightActiveMode("");
+});
+
+// Run DC Sweep
+btnRunSweep.addEventListener("click", () => {
+  sweepPoints = [];
+  if (activeTransport === "mock") {
+    // Run synthetic sweep points
+    for (let lvl = 0; lvl <= 7; lvl++) {
+      let vin = (lvl / 7.0) * 2.5;
+      let vout = -vin * 10.0;
+      let sat = false;
+      if (vout < -12.5) { vout = -12.5; sat = true; }
+      handleSweepPoint(vin, vout, vout, sat);
+    }
+  } else {
+    sendCommand({ cmd: "sweep", start_lvl: 0, end_lvl: 7, step_ms: 50 });
+  }
+});
+
+// Connection Handler
+btnConnect.addEventListener("click", async () => {
+  if (isConnected) {
+    disconnectTransport();
+    return;
+  }
+  activeTransport = transportSelect.value;
+  if (activeTransport === "mock") {
+    connectMock();
+  } else if (activeTransport === "ws") {
+    connectWebSocket();
+  } else if (activeTransport === "serial") {
+    await connectWebSerial();
+  }
+});
+
+function connectMock() {
+  isConnected = true;
+  connBadge.className = "badge badge-mock";
+  connBadge.innerText = "SIMULATOR ACTIVE";
+  btnConnect.innerText = "Disconnect";
+  telemetryTimer = setInterval(() => {
+    const res = sim.solve();
+    updateTelemetry(res.vout, res.ain0, res.ain1, res.ain2, res.ain3);
+  }, 100); // 10 Hz simulated telemetry
+  sendCommand({ cmd: "set_mode", mode: "inverting" });
+}
+
+function connectWebSocket() {
+  const host = window.location.host || "192.168.4.1";
+  ws = new WebSocket(`ws://${host}/ws`);
+  ws.onopen = () => {
+    isConnected = true;
+    connBadge.className = "badge badge-connected";
+    connBadge.innerText = "ESP32 WS CONNECTED";
+    btnConnect.innerText = "Disconnect";
+    sendCommand({ cmd: "hello" });
+    sendCommand({ cmd: "stream", enabled: true, rate_hz: 10 });
+  };
+  ws.onmessage = (evt) => handleMessage(evt.data);
+  ws.onclose = () => disconnectTransport();
+}
+
+async function connectWebSerial() {
+  try {
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: 115200 });
+    serialWriter = serialPort.writable.getWriter();
+    serialReader = serialPort.readable.getReader();
+    isConnected = true;
+    connBadge.className = "badge badge-connected";
+    connBadge.innerText = "WEBSERIAL CONNECTED";
+    btnConnect.innerText = "Disconnect";
+
+    // Read loop
+    (async () => {
+      let buf = "";
+      const decoder = new TextDecoder();
+      while (isConnected && serialReader) {
+        const { value, done } = await serialReader.read();
+        if (done) break;
+        buf += decoder.decode(value);
+        let lines = buf.split("\n");
+        buf = lines.pop();
+        for (let line of lines) {
+          line = line.trim();
+          if (line) handleMessage(line);
+        }
+      }
+    })();
+
+    sendCommand({ cmd: "hello" });
+    sendCommand({ cmd: "stream", enabled: true, rate_hz: 10 });
+  } catch (e) {
+    alert("WebSerial Connection Failed: " + e.message);
+    disconnectTransport();
+  }
+}
+
+function disconnectTransport() {
+  isConnected = false;
+  if (telemetryTimer) clearInterval(telemetryTimer);
+  if (ws) { ws.close(); ws = null; }
+  if (serialReader) { serialReader.cancel(); serialReader = null; }
+  if (serialWriter) { serialWriter.releaseLock(); serialWriter = null; }
+  if (serialPort) { serialPort.close(); serialPort = null; }
+  connBadge.className = "badge badge-disconnected";
+  connBadge.innerText = "DISCONNECTED";
+  btnConnect.innerText = "Connect";
+}
+
+// Auto-start in Mock mode if URL contains ?mock=1 or running locally from file://
+if (window.location.search.includes("mock=1") || window.location.protocol === "file:") {
+  transportSelect.value = "mock";
+  connectMock();
+}
+</script>
+</body>
+</html>

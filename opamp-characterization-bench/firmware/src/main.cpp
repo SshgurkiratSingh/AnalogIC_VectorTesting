@@ -2,7 +2,6 @@
 #include <Wire.h>
 #include "config.hpp"
 #include "multiplexer.hpp"
-#include <ArduinoJson.h> // Not originally included but needed for clean parsing, however we'll just stick to string operations for now to match the style
 
 enum class OperationMode { IDLE, MANUAL, AUTOMATED_PARAMETRIC, TRANSFER_SWEEP, CALIBRATION, CUSTOM_GAIN };
 OperationMode currentMode = OperationMode::IDLE;

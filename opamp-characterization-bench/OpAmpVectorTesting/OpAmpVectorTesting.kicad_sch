@@ -1,0 +1,198 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "7c325766-22c3-4208-816d-4f762fade5f0")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 95.25 112.395)
+		(size 28.575 24.13)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "4fcb575f-a2cb-423e-9fb1-6e866a20ac4d")
+		(property "Sheetname" "OutputPinLayout"
+			(at 95.25 111.6834 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "OutputPinLayout.kicad_sch"
+			(at 95.25 137.1096 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "OpAmpVectorTesting"
+				(path "/7c325766-22c3-4208-816d-4f762fade5f0"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 138.43 113.03)
+		(size 38.735 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5af440f9-d159-4de1-a8e1-b51529d536bd")
+		(property "Sheetname" "InertingLayout"
+			(at 138.43 112.3184 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "untitled.kicad_sch"
+			(at 138.43 136.4746 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "OpAmpVectorTesting"
+				(path "/7c325766-22c3-4208-816d-4f762fade5f0"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 201.295 114.935)
+		(size 29.845 22.225)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "adf677f4-e5b9-4c07-a062-429aa2e03cc8")
+		(property "Sheetname" "NonInvertingLayout"
+			(at 201.295 114.2234 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "NonInvertingLayout.kicad_sch"
+			(at 201.295 137.7446 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "OpAmpVectorTesting"
+				(path "/7c325766-22c3-4208-816d-4f762fade5f0"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 43.815 114.935)
+		(size 41.91 20.955)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c3d5eb51-39ac-4efe-b027-3645bfbc556f")
+		(property "Sheetname" "OpampPinMap"
+			(at 43.815 114.2234 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "OpampPinMap.kicad_sch"
+			(at 43.815 136.4746 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "OpAmpVectorTesting"
+				(path "/7c325766-22c3-4208-816d-4f762fade5f0"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

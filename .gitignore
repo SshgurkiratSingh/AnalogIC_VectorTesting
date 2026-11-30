@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Academic & Production .gitignore
+# Purpose: Maintain academic repository cleanliness by excluding agent
+#          instruction files, subagent deployment scripts, build artifacts,
+#          and temporary EDA/CAD files.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# AI Agent Configuration & Deployment (Excluded for Academic Integrity)
+AGENTS.md
+**/AGENTS.md
+CLAUDE.md
+**/CLAUDE.md
+.agents/
+.agent/
+*.agent
+*.agent.json
+.cursor/
+.claude/
+.antigravity/
+agents/
+
+# Node.js & Web Frontend Dependencies
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.pnp
+.pnp.*
+
+# Next.js Build Outputs & Caches
+.next/
+**/out/
+**/build/
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env*.local
+.env.development
+.env.test
+.env.production
+*.pem
+
+# Embedded Firmware & PlatformIO Artifacts
+.pio/
+.vscode/
+*.hex
+*.bin
+*.elf
+firmware/test/test_phase1
+firmware/test/test_phase2
+firmware/test/test_phase3
+
+# KiCad EDA Cache, Autosaves & Locks
+*.lck
+*.kicad_prl
+*-backups/
+_autosave-*
+*.tmp
+
+# Operating System Files & Miscellaneous Logs
+.DS_Store
+Thumbs.db
+*.log
