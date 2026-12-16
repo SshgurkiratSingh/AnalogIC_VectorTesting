@@ -18,7 +18,14 @@ Chart.register(
   ScatterController,
   Tooltip,
 );
-const colors = ["#ffdc53", "#54e8ff"];
+import { Pause, Play } from "lucide-react";
+const colors = ["#ffc962", "#48d4ff"];
+const mono = "'JetBrains Mono Variable',monospace";
+function axisLabel(n: number) {
+  if (Math.abs(n) >= 1e6) return fmt(n / 1e6) + "M";
+  if (Math.abs(n) >= 1000) return fmt(n / 1000) + "k";
+  return fmt(n);
+}
 export function fmt(n: number) {
   return Number(n.toPrecision(4)).toString();
 }
@@ -48,8 +55,13 @@ export default function Plot({ data, view }: { data: Series[]; view: string }) {
 
   useEffect(() => {
     const axis = {
-      grid: { color: "#1c3044" },
-      ticks: { color: "#91a6bc", maxTicksLimit: 9 },
+      grid: { color: "#25303e", tickLength: 5 },
+      ticks: {
+        color: "#93a2b6",
+        font: { family: mono, size: 10 },
+        maxRotation: 0,
+        maxTicksLimit: 9,
+      },
     };
     const instance = new Chart(canvas.current!, {
       type: "scatter",
@@ -60,7 +72,7 @@ export default function Plot({ data, view }: { data: Series[]; view: string }) {
           showLine: true,
           pointRadius: 0,
           borderWidth: 2,
-          borderColor: colors[i],
+          borderColor: colors[s.name.startsWith("CH2") ? 1 : i],
           yAxisID: ac && i ? "phase" : "y",
         })),
       },
@@ -82,7 +94,7 @@ export default function Plot({ data, view }: { data: Series[]; view: string }) {
               callback: (v) =>
                 ac
                   ? Number.isInteger(Math.log10(+v))
-                    ? fmt(+v)
+                    ? axisLabel(+v)
                     : ""
                   : fmt(+v * scale),
             },
@@ -98,6 +110,10 @@ export default function Plot({ data, view }: { data: Series[]; view: string }) {
           },
           y: {
             ...axis,
+            grid: {
+              ...axis.grid,
+              color: (ctx) => (ctx.tick.value === 0 ? "#536276" : "#25303e"),
+            },
             title: {
               display: true,
               text:
@@ -150,24 +166,46 @@ export default function Plot({ data, view }: { data: Series[]; view: string }) {
     <>
       <div className="readout">
         {data.map((s, i) => (
-          <span key={s.name} style={{ color: colors[i] }}>
-            ━ {s.name}{" "}
+          <span
+            className="channel"
+            key={s.name}
+            style={{ color: colors[s.name.startsWith("CH2") ? 1 : i] }}
+          >
+            <i />
+            {scope
+              ? s.name
+                  .replace(/^CH[12] · /, "")
+                  .replace(/^In$/, "Input")
+                  .replace(/^Out$/, "Output")
+              : s.name}
             <b>
               {fmt(s.points[index].y)} {s.unit}
             </b>
           </span>
         ))}
-        <span>
+        <span className="position">
           {scope ? "t" : ac ? "f" : "Vin"} = {fmt(x * scale)} {unit}
         </span>
         {scope && (
-          <button onClick={() => setRunning(!running)}>
-            {running ? "Ⅱ Pause" : "▷ Run"}
+          <button
+            title="Toggle cursor playback"
+            onClick={() => setRunning(!running)}
+          >
+            {running ? (
+              <>
+                <Pause /> Pause
+              </>
+            ) : (
+              <>
+                <Play /> Run
+              </>
+            )}
           </button>
         )}
       </div>
       <div
         className="plot"
+        title="Move to inspect samples. Click to pin the cursor."
         onPointerMove={(e) => {
           const { left, width } = chart.current!.chartArea;
           setProbe(
@@ -194,10 +232,6 @@ export default function Plot({ data, view }: { data: Series[]; view: string }) {
         <canvas ref={canvas} aria-label={view + " plot"} />
         <div ref={cursor} className="cursor" />
       </div>
-      <small>
-        {scope ? "Triggered trace · 4 s cursor playback · " : ""}Move over the
-        plot to inspect samples. Click to pin.
-      </small>
     </>
   );
 }

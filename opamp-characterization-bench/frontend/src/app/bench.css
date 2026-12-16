@@ -1,0 +1,171 @@
+.bench {
+  --color-slate-950: #0c1016;
+  --color-slate-900: #151b24;
+  --color-slate-800: #293240;
+  --color-slate-700: #39475a;
+  --color-emerald-400: #55dfc3;
+  --color-slate-500: #99a9bc;
+  --color-slate-600: #91a1b5;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  color: #e6edf5;
+  background: #0c1016;
+  font:
+    13px/1.5 "Inter Variable",
+    sans-serif;
+}
+.bench header {
+  min-height: 70px;
+  color-scheme: dark;
+}
+.bench h1,
+.bench .launch,
+.bench .emptyPlot a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bench h1 {
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.8px;
+}
+.bench h1 span {
+  background: #55dfc3;
+  color: #082722;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.bench h1 small {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.3px;
+  margin-left: 8px;
+  padding-left: 18px;
+  border-left: 1px solid #354252;
+}
+.bench .launch,
+.bench header select {
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 550;
+  padding: 7px 11px;
+  border: 1px solid #344155;
+}
+.bench .launch {
+  background: #26314a;
+  color: #c5cdff;
+  border-color: #414e74;
+}
+.bench .launch:hover {
+  background: #34416a;
+}
+.bench button:not(:disabled) {
+  cursor: pointer;
+}
+.bench .telemetryCard {
+  padding: 15px;
+  background: #151b24;
+  border: 1px solid #293240;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.bench .telemetryCard span:last-child {
+  font-size: 11px;
+}
+.bench .telemetryCard .font-mono > span:only-child {
+  font-size: 17px;
+}
+.bench .telemetryCard .text-slate-700 {
+  color: #8494a8;
+}
+.bench .benchTabs {
+  scrollbar-width: thin;
+}
+.bench .commLog {
+  width: clamp(310px, 26vw, 430px);
+  background: #101620;
+}
+.bench .commLog > div:first-child {
+  padding: 16px;
+}
+.bench .commLog .text-slate-700 {
+  color: #8292a8;
+}
+.bench .emptyPlot,
+.bench .emptyLog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  color: #98a9be;
+}
+.bench .emptyPlot {
+  height: 100%;
+  background:
+    linear-gradient(#1f2935 1px, transparent 1px),
+    linear-gradient(90deg, #1f2935 1px, transparent 1px);
+  background-size: 48px 36px;
+}
+.bench .emptyPlot b {
+  font-size: 16px;
+  color: #dee6ef;
+  font-weight: 550;
+}
+.bench .emptyPlot a,
+.bench .emptyPlot > svg {
+  color: #55dfc3;
+}
+.bench .emptyLog {
+  padding: 40px 0;
+  font:
+    12px "Inter Variable",
+    sans-serif;
+}
+.bench .h-64 > .text-slate-700 {
+  color: #99a9bc;
+}
+@media (max-width: 1060px) {
+  .bench .benchBody {
+    flex-direction: column;
+  }
+  .bench .commLog {
+    width: 100%;
+    height: 330px;
+  }
+  .bench .benchBody > div:first-child {
+    flex: auto;
+  }
+  .bench header {
+    position: static;
+  }
+}
+@media (max-width: 700px) {
+  .bench :is(header, section, .benchTabs) {
+    padding-inline: 12px;
+  }
+  .bench header > div {
+    gap: 7px;
+  }
+  .bench .telemetryCard {
+    padding: 10px;
+  }
+  .bench .benchBody .p-6 {
+    padding: 14px;
+  }
+  .bench .benchBody .grid-cols-3,
+  .bench .benchBody .grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.bench .commLog {
+  min-width: 0;
+  max-height: max(480px, calc(100dvh - 265px));
+}
+.bench .commLog > div:first-child {
+  flex-shrink: 0;
+}

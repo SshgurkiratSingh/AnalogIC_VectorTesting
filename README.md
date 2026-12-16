@@ -77,6 +77,14 @@ npm run dev
    - **Export Data:** Click **Export CSV** to download raw characterization data directly to your machine.
    - **Exit Simulation:** Click **Exit Simulation** at any time to disconnect.
 
+### DeepSeek assistant
+
+Open **Live Simulator → DeepSeek**. Try `/read`, `/set circuit=inv rf=50 rin=10`, `/set view=Bode`, `/reset` or `/help`. Slash commands run locally, using the units shown beside each control. **Undo** restores the settings from before the most recent chat edit.
+
+For natural-language requests, enter a [DeepSeek key](https://platform.deepseek.com/api_keys) in **Connection** on a trusted installation. The app keeps this key in tab memory and forwards it through the Next.js server. Clear the field or reload to forget it. Alternatively, for a private loopback installation, set `DEEPSEEK_API_KEY` in `opamp-characterization-bench/frontend/.env.local` and restart with `npm run dev -- --hostname 127.0.0.1`. Keep this file out of Git. Do not expose a server with a shared key publicly without authentication and usage limits.
+
+Try “Set non-inverting gain to 10, open Bode, and measure phase at 1 kHz.” The [DeepSeek tool API](https://api-docs.deepseek.com/guides/tool_calls/) receives recent chat messages, simulated settings, readings and requested samples. Each prompt can trigger up to four billable requests including follow-ups. The assistant can edit the simulator, read measurements, probe the active plot and reset settings. It cannot access serial or Wi-Fi hardware. Replies support Markdown, tables, code and dollar-delimited math.
+
 ---
 
 ## 3. Full Project Setup & Installation Guide

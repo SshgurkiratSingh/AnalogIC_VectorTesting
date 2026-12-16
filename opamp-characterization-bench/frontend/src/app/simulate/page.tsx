@@ -6,71 +6,48 @@ import {
   initial,
   circuits,
   waves,
-  defaults,
   type Parameters,
 } from "@/utils/opamp";
 import Plot, { fmt } from "./Plot";
+import {
+  Activity,
+  ArrowLeft,
+  ChartNoAxesColumn,
+  ChevronDown,
+  Cpu,
+  Download,
+  Gauge,
+  Layers,
+  LoaderCircle,
+  RefreshCw,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Thermometer,
+  Waves,
+  Waypoints,
+} from "lucide-react";
+import Package from "./Package";
 import "./lab.css";
+const wavePaths = {
+  Sine: "M1 10Q6 -4 12 10T23 10",
+  Square: "M1 16V4H12V16H23V4",
+  Triangle: "M1 16L7 4L17 16L23 4",
+  Sawtooth: "M1 16L12 4V16L23 4",
+  DC: "M1 10H23",
+};
 import { useSpice } from "./useSpice";
 import { deck } from "@/utils/spice";
-const physical: Field[] = [
-  ["temp", "Junction temp", "°C", -55, 125, 1],
-  ["drift", "Added drift", "µV/°C", -50, 50, 1],
-  ["trim", "Offset trim", "mV", -15, 15, 0.01],
-  ["cin", "Each input", "pF", 0, 500, 0.1],
-  ["cf", "Across Rf", "pF", 0, 1000, 0.1],
-  ["cl", "Output load", "pF", 0, 5000, 1],
-  ["cc", "Miller comp.", "pF", 5, 100, 1],
-];
-
-type Key = keyof typeof defaults;
-type Field = [Key, string, string, number, number, number];
-const source: Field[] = [
-  ["frequency", "Frequency", "Hz", 1, 1e6, 1],
-  ["amplitude", "Amplitude", "V pk", 0, 20, 0.01],
-  ["offset", "DC offset", "V", -20, 20, 0.01],
-  ["duty", "Duty cycle", "%", 1, 99, 1],
-  ["cycles", "Window", "cycles", 1, 8, 1],
-];
-const network: Field[] = [
-  ["rin", "Input / ground R", "kΩ", 0.1, 1000, 0.1],
-  ["rf", "Feedback R", "kΩ", 0.1, 1000, 0.1],
-  ["reference", "Reference", "V", -15, 15, 0.01],
-  ["load", "Load R", "kΩ", 0.01, 1000, 0.01],
-  ["source", "Source R", "kΩ", 0, 100, 0.01],
-];
-const power: Field[] = [
-  ["positive", "Positive rail", "V", 5, 22, 0.1],
-  ["negative", "Negative rail", "V", -22, -5, 0.1],
-  ["headroom", "Rail headroom", "V", 0, 4.9, 0.1],
-  ["current", "Current limit", "mA", 1, 200, 0.1],
-];
-const model: Field[] = [
-  ["gain", "Open-loop gain", "V/V", 100, 1e7, 1],
-  ["gbw", "Gain bandwidth", "MHz", 0.01, 100, 0.01],
-  ["slew", "Slew rate", "V/µs", 0.01, 100, 0.01],
-  ["vos", "Offset voltage", "mV", -20, 20, 0.01],
-  ["bias", "Bias current", "nA", 0, 1000, 1],
-  ["ios", "Offset current", "nA", -200, 200, 1],
-  ["cmrr", "CMRR", "dB", 40, 140, 1],
-  ["psrr", "PSRR", "dB", 40, 140, 1],
-];
-const examples: Record<string, Partial<Parameters>> = {
-  "Linear gain": {},
-  "Noise floor": { wave: "DC", amplitude: 0, offset: 0, frequency: 2000 },
-  "Hot drift": { wave: "DC", temp: 85, rf: 990 },
-  "Capacitive load": {
-    circuit: "buffer",
-    wave: "Square",
-    cl: 1000,
-    frequency: 50000,
-  },
-  "Rail clipping": { amplitude: 4 },
-  "Slew limiting": { frequency: 50000, amplitude: 2 },
-  Hysteresis: { circuit: "schmitt", wave: "Triangle", amplitude: 5 },
-  "Current limit": { load: 0.1 },
-  "Offset error": { wave: "DC", rf: 990, amplitude: 0 },
-};
+import {
+  physical,
+  source,
+  network,
+  power,
+  model,
+  examples,
+  type Field,
+} from "@/utils/controls";
+import Assistant from "./Assistant";
 function Control({
   field,
   value,
@@ -113,6 +90,14 @@ function Control({
       <input
         aria-label={label + " slider"}
         type="range"
+        style={{
+          backgroundSize:
+            100 *
+              (log
+                ? Math.log(value / min) / Math.log(max / min)
+                : (value - min) / (max - min)) +
+            "% 3px,100% 3px",
+        }}
         min={log ? Math.log10(min) : min}
         max={log ? Math.log10(max) : max}
         step={log ? "any" : step}
@@ -128,6 +113,7 @@ function Control({
 }
 export default function Lab() {
   const [p, set] = useState(initial);
+  const [chat, showChat] = useState(false);
   const [tab, select] = useState("Scope");
   const [spice, enable] = useState(true);
   const [seed, reseed] = useState(1);
@@ -254,29 +240,36 @@ export default function Lab() {
   return (
     <main className="lab">
       <header>
-        <Link href="/">← Bench</Link>
+        <Link href="/" title="Return to bench" className="brand">
+          <span>
+            <Activity size={21} />
+          </span>
+          AnalogIC
+        </Link>
         <h1>
-          LM741 <small> / ANALOG WORKSTATION</small>
+          LM741 <span>Workstation</span>
         </h1>
-        <span>● SIMULATED</span>
-        <button
-          aria-pressed={spice}
-          onClick={() => {
-            enable(true);
-            select("Scope");
-          }}
-        >
-          Transistor SPICE
-        </button>
-        <button
-          aria-pressed={!spice}
-          onClick={() => {
-            enable(false);
-            select("Scope");
-          }}
-        >
-          Fast
-        </button>
+        <span className="simulated">Simulated</span>
+        <div className="engines">
+          <button
+            aria-pressed={spice}
+            onClick={() => {
+              enable(true);
+              select("Scope");
+            }}
+          >
+            <Cpu /> Transistor SPICE
+          </button>
+          <button
+            aria-pressed={!spice}
+            onClick={() => {
+              enable(false);
+              select("Scope");
+            }}
+          >
+            Fast
+          </button>
+        </div>
         <button
           onClick={() => {
             set(initial);
@@ -285,44 +278,129 @@ export default function Lab() {
             select("Scope");
           }}
         >
-          Reset
+          <RotateCcw /> Reset
+        </button>
+        <button
+          className="chatToggle"
+          aria-expanded={chat}
+          aria-controls="assistant"
+          onClick={() => showChat(!chat)}
+        >
+          <Sparkles /> DeepSeek
         </button>
       </header>
-      <div className="examples">
-        <small>Examples</small>
-        {Object.entries(examples).map(([name, values]) => (
-          <button
-            key={name}
-            onClick={() => {
+      <div className="contextBar" id="scope">
+        <Link href="/">
+          <ArrowLeft /> Bench
+        </Link>
+        <a className="jump" href="#controls">
+          <SlidersHorizontal /> Controls
+        </a>
+        <div className="current">
+          <b>{circuits[p.circuit]}</b>
+          <span>
+            {p.wave}
+            {p.wave !== "DC" &&
+              " · " +
+                (p.frequency >= 1000
+                  ? p.frequency / 1000 + " kHz"
+                  : p.frequency + " Hz")}
+          </span>
+        </div>
+        <label className="presets">
+          <Layers /> Load preset <ChevronDown />
+          <select
+            aria-label="Load preset"
+            value=""
+            onChange={(e) => {
+              const name = e.target.value;
+              if (!name) return;
               if (
                 ["Noise floor", "Hot drift", "Capacitive load"].includes(name)
               ) {
                 enable(true);
                 reseed(1);
+                center(true);
               }
-              set({ ...initial, ...values });
+              set({ ...initial, ...examples[name] });
               select("Scope");
             }}
           >
-            {name}
-          </button>
-        ))}
+            <option value="" disabled>
+              Load preset
+            </option>
+            {Object.keys(examples).map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
       </div>
-      <div className="workspace">
-        <aside>
+      <div className={chat ? "workspace withChat" : "workspace"}>
+        <Assistant
+          data={data}
+          open={chat}
+          close={() => showChat(false)}
+          state={{ p, engine: spice ? "spice" : "fast", view, seed }}
+          ready={!pending || !!error}
+          readings={
+            pending
+              ? { error: error ?? "Acquiring" }
+              : {
+                  measurements: Object.fromEntries(
+                    metrics.map(([name, v, u]) => [name, fmt(v) + " " + u]),
+                  ),
+                  limits: spice
+                    ? undefined
+                    : {
+                        clipping: fast.clipping,
+                        currentLimited: fast.currentLimited,
+                        slewing: fast.slewing,
+                      },
+                  channels: data.map((s) => ({
+                    name: s.name,
+                    unit: s.unit,
+                    samples: s.points.length,
+                  })),
+                  removedMean: residual && view === "Scope",
+                }
+          }
+          apply={(next) => {
+            set(next.p);
+            enable(next.engine === "spice");
+            select(next.view);
+            reseed(next.seed);
+          }}
+        />
+
+        <aside id="controls">
           <section>
-            <h2>Signal generator</h2>
-            <select
-              aria-label="Waveform"
-              value={p.wave}
-              onChange={(e) =>
-                set({ ...p, wave: e.target.value as Parameters["wave"] })
-              }
-            >
+            <h2>
+              <Waves /> Signal generator
+            </h2>
+            <div className="waveforms" role="group" aria-label="Waveform">
               {waves.map((w) => (
-                <option key={w}>{w}</option>
+                <button
+                  key={w}
+                  title={w}
+                  aria-label={w}
+                  aria-pressed={p.wave === w}
+                  onClick={() => set({ ...p, wave: w })}
+                >
+                  <svg
+                    width="23"
+                    height="20"
+                    viewBox="0 0 24 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.65"
+                    strokeLinejoin="round"
+                  >
+                    <path d={wavePaths[w]} />
+                  </svg>
+                  {w === "Sawtooth" ? "Saw" : w}
+                </button>
               ))}
-            </select>
+            </div>
             {fields(
               source.filter(([k]) =>
                 p.wave === "DC"
@@ -333,7 +411,9 @@ export default function Lab() {
             )}
           </section>
           <section>
-            <h2>Feedback & load</h2>
+            <h2>
+              <Waypoints /> Feedback & load
+            </h2>
             <select
               aria-label="Circuit"
               value={p.circuit}
@@ -362,12 +442,14 @@ export default function Lab() {
         <article>
           {pending ? (
             <section role="status">
-              <h2>NGSPICE / 46</h2>
+              <h2>
+                {!error && <LoaderCircle className="animate-spin" />} ngspice 46
+              </h2>
               {error ?? "Acquiring trace…"}
             </section>
           ) : (
             <>
-              <section>
+              <section className="instrument">
                 <div className="toolbar">
                   {[
                     "Scope",
@@ -381,13 +463,27 @@ export default function Lab() {
                       disabled={t === "Bode" && !result.ac.length}
                       onClick={() => select(t)}
                     >
-                      {t}
+                      {t === "Scope" ? "Oscilloscope" : t}
                     </button>
                   ))}
-                  <div />
-                  <button onClick={() => download(true)}>↓ CSV</button>
-                  <button onClick={() => download(false)}>↓ JSON</button>
+                  <label className="export">
+                    <Download />
+                    <span>Export</span>
+                    <ChevronDown />
+                    <select
+                      aria-label="Export plot"
+                      value=""
+                      onChange={(e) => download(e.target.value === "csv")}
+                    >
+                      <option disabled value="">
+                        Export plot
+                      </option>
+                      <option value="csv">CSV · Samples</option>
+                      <option value="json">JSON · Full record</option>
+                    </select>
+                  </label>
                 </div>
+                <Plot key={view} data={data} view={view} />
                 {capture && (
                   <div className="strip">
                     {p.wave === "DC" && view === "Scope" ? (
@@ -398,9 +494,12 @@ export default function Lab() {
                         Remove mean {removeMean ? "ON" : "OFF"}
                       </button>
                     ) : (
-                      <span>DC COUPLING</span>
+                      <span>DC coupled</span>
                     )}
-                    <span>{p.temp} °C</span>
+                    <span>
+                      <Thermometer />
+                      {p.temp} °C
+                    </span>
                     <span>
                       {fmt((p.cycles / p.frequency) * 1000)} ms record
                     </span>
@@ -410,16 +509,15 @@ export default function Lab() {
                           aria-pressed={seed > 0}
                           onClick={() => reseed(seed ? 0 : 1)}
                         >
-                          Noise {seed ? "ON" : "OFF"}
+                          <i className="toggle" /> Noise
                         </button>
                         <button onClick={() => reseed(seed + 1)}>
-                          Single ↻
+                          <RefreshCw /> Single
                         </button>
                       </>
                     )}
                   </div>
                 )}
-                <Plot key={view} data={data} view={view} />
                 {view === "Noise" && (
                   <p>
                     Output spectral density at the DC operating point. Noise RMS
@@ -435,20 +533,25 @@ export default function Lab() {
                 )}
               </section>
               <section>
-                <h2>Scope measurements {residual ? "· including DC" : ""}</h2>
+                <h2>
+                  <ChartNoAxesColumn /> Measurements{" "}
+                  {residual ? "· including DC" : ""}
+                  <small>Output</small>
+                </h2>
                 <div className="metrics">
                   {metrics.map(([name, v, u]) => (
                     <div key={name}>
                       <small>{name}</small>
-                      <br />
-                      {fmt(v)} <small>{u}</small>
+                      <div>
+                        {fmt(v)} <small>{u}</small>
+                      </div>
                     </div>
                   ))}
                 </div>
                 {capture ? (
                   <div className="limits">
-                    26 BJTs · ngspice 46 · {capture.scope[0].points.length}{" "}
-                    samples
+                    <Cpu /> ngspice 46 · 26 BJTs ·{" "}
+                    {capture.scope[0].points.length} samples
                     {Math.abs(p.offset) + p.amplitude >
                       Math.min(p.positive, -p.negative) - 2 && (
                       <strong>Check input range</strong>
@@ -536,13 +639,21 @@ export default function Lab() {
         </article>
         <aside>
           <section>
-            <h2>Supply & limits</h2>
+            <h2>
+              <Cpu /> LM741 <small>Top view</small>
+            </h2>
+            <Package />
+            <h2 className="supply">
+              <Gauge /> {spice ? "Power supply" : "Supply & limits"}
+            </h2>
             {fields(spice ? power.slice(0, 2) : power)}
           </section>
           <section>
             {spice ? (
               <>
-                <h2>Thermal & parasitics</h2>
+                <h2>
+                  <Thermometer /> Thermal & parasitics
+                </h2>
                 {fields(
                   physical.filter(
                     ([k]) =>
@@ -553,12 +664,17 @@ export default function Lab() {
               </>
             ) : (
               <>
-                <h2>Device · LM741 baseline</h2>
+                <h2>
+                  <SlidersHorizontal /> Device parameters
+                </h2>
                 {fields(model)}
               </>
             )}
           </section>
         </aside>
+        <a className="jump" href="#scope">
+          <Activity /> Back to plot
+        </a>
       </div>
     </main>
   );

@@ -1,0 +1,248 @@
+.lab button.chatToggle {
+  color: #c4bbff;
+  border-color: #7567be;
+  background: #231f47;
+}
+.lab .assistant:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 10px;
+  grid-column: 3;
+  grid-row: 1/3;
+  min-width: 0;
+  height: calc(100dvh - 144px);
+  min-height: 510px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.lab .workspace.withChat {
+  grid-template-columns: 254px minmax(0, 1fr) clamp(330px, 27vw, 440px);
+}
+.lab .withChat article {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.lab .assistant details {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 0;
+  background: var(--inset);
+}
+.lab .assistant summary {
+  font-size: 12px;
+}
+.lab .assistant details label {
+  display: block;
+  margin-top: 12px;
+}
+.lab .assistant input,
+.lab .assistant textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: var(--inset);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  margin-top: 6px;
+  color: white;
+  resize: vertical;
+}
+.chatHead,
+.sendRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+}
+.chatHead b {
+  color: #bdc9ff;
+  margin-right: auto;
+}
+.lab .assistant button {
+  padding: 6px 9px;
+}
+.lab .assistant form {
+  padding: 6px 12px 14px;
+  border-top: 1px solid #223449;
+}
+.lab .assistant form p {
+  font-size: 11px;
+  margin: 0;
+}
+.lab .assistant .sendRow {
+  padding: 8px 0;
+}
+.lab .sendRow button {
+  background: #4557a4;
+  color: white;
+}
+.thread {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+}
+.thread h3 {
+  font-weight: 600;
+  font-size: 17px;
+}
+.lab .suggestion {
+  display: block;
+  margin-top: 10px;
+  text-align: left;
+}
+.lab .bubble {
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+.lab .bubble small {
+  display: block;
+  font: 11px monospace;
+  letter-spacing: 0.09em;
+  margin-bottom: 7px;
+}
+.lab .bubble.user,
+.lab .bubble.action,
+.lab .bubble.error {
+  white-space: pre-wrap;
+  padding: 10px;
+  background: #16263e;
+  border-radius: 8px;
+}
+.lab .bubble.action {
+  color: #6fe7bb;
+  font: 12px/1.6 monospace;
+  background: #0a2729;
+}
+.lab .bubble.error {
+  color: #ffb59f;
+}
+.lab .bubble p,
+.lab .bubble strong {
+  color: inherit;
+  font-size: inherit;
+}
+.lab .bubble :is(h1, h2, h3, h4) {
+  font-size: 15px;
+  color: #bdc9ff;
+  font-weight: bold;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 10px 0;
+}
+.lab .bubble ul {
+  list-style: disc;
+  padding-left: 18px;
+}
+.lab .bubble ol {
+  list-style: decimal;
+  padding-left: 18px;
+}
+.lab .bubble table {
+  display: block;
+  overflow: auto;
+  font-size: 12px;
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+.lab .bubble :is(th, td) {
+  padding: 6px;
+  border: 1px solid #33455c;
+}
+.lab .bubble :is(pre, code) {
+  background: #020a15;
+  color: #9dd5ff;
+  padding: 3px;
+}
+.lab .bubble pre {
+  padding: 10px;
+}
+.lab .bubble .katex-display {
+  overflow: auto;
+}
+.lab .bubble blockquote {
+  border-left: 2px solid #7567be;
+  padding-left: 10px;
+}
+@media (max-width: 1160px) {
+  .lab .assistant:not([hidden]) {
+    position: fixed;
+    inset: 10px 10px auto auto;
+    width: min(410px, calc(100vw - 20px));
+    height: calc(100dvh - 20px);
+    z-index: 20;
+    box-shadow: 0 10px 55px #0009;
+  }
+}
+
+.lab .chatHead b,
+.lab .assistant summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lab .assistant summary::after {
+  content: "⌄";
+  margin-left: auto;
+}
+.lab .assistant .chatMark {
+  margin-bottom: 12px;
+  border: 1px solid #435483;
+  color: #c5ceff;
+  background: #273554;
+  width: 40px;
+  height: 40px;
+}
+.lab .assistant .chatMark svg {
+  width: 22px;
+  height: 22px;
+}
+.lab .assistant .suggestion {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 450;
+  padding: 10px 12px;
+}
+.lab .suggestion .lucide {
+  color: var(--muted);
+}
+.lab .assistant .thread {
+  min-height: 90px;
+}
+.lab .assistant form p {
+  color: #a3b0c4;
+}
+.lab .assistant input,
+.lab .assistant textarea {
+  font:
+    13px/1.45 "Inter Variable",
+    sans-serif;
+}
+.lab .assistant textarea {
+  max-height: 22vh;
+}
+.lab .assistant .chatHead button {
+  background: transparent;
+  min-height: 28px;
+  font-size: 11px;
+}
+.lab .assistant .chatHead button:hover {
+  background: var(--edge);
+}
+@media (max-width: 1160px) {
+  .lab .assistant:not([hidden]) {
+    min-height: 0;
+    overflow: auto;
+    box-shadow: 0 0 0 150vw #0008;
+  }
+  .lab .workspace.withChat {
+    grid-template-columns: 254px minmax(0, 1fr);
+  }
+}

@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import {Activity, ChartSpline, Radio, SquareTerminal, ArrowUpRight} from 'lucide-react';
+import './bench.css';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   Chart as ChartJS,
@@ -20,15 +22,11 @@ import {
   TelemetryFrame,
   INPUT_MUX_CHANNELS_A,
   INPUT_MUX_CHANNELS_B,
-  RESISTOR_LADDER_TAPS,
-  FEEDBACK_ROUTE_CHANNELS,
   MEGA_PIN_MAP,
   FRAME_FLAGS,
 } from '@/types/protocol';
 import {
   linregress,
-  gainTodB,
-  estimateSlewRate,
   sweepToCSV,
   downloadString,
   formatTs,
@@ -51,10 +49,10 @@ function MetricCard({ label, value, unit, color = 'text-amber-400', sub }: {
   label: string; value: string | undefined; unit?: string; color?: string; sub?: string;
 }) {
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-lg p-4 flex flex-col gap-1">
-      <span className="text-slate-500 text-[10px] tracking-widest uppercase">{label}</span>
-      <span className={`text-2xl font-black font-mono ${color}`}>
-        {value ?? <span className="text-slate-700">---</span>}
+    <div className="telemetryCard flex flex-col gap-1">
+      <span className="text-slate-400 text-xs">{label}</span>
+      <span className={`text-xl font-medium font-mono ${color}`}>
+        {value ?? <span className="text-slate-700">—</span>}
         {value !== undefined && unit && <span className="text-sm ml-1 text-slate-400">{unit}</span>}
       </span>
       {sub && <span className="text-slate-600 text-[10px]">{sub}</span>}
@@ -65,7 +63,7 @@ function MetricCard({ label, value, unit, color = 'text-amber-400', sub }: {
 function SectionHeader({ title, badge }: { title: string; badge?: string }) {
   return (
     <div className="flex items-center gap-3 mb-3">
-      <h2 className="text-xs font-bold tracking-widest uppercase text-emerald-400">{title}</h2>
+      <h2 className="text-sm font-semibold text-slate-200">{title}</h2>
       {badge && (
         <span className="text-[10px] bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2 py-0.5 rounded-full">
           {badge}
@@ -100,7 +98,7 @@ export default function BenchDashboard() {
   }>({ vout: 0, ain0: 0, ain1: 0, ain2: 0, ain3: 0, flags: 0 });
 
   // Sweep config
-  const [sweepCfg, setSweepCfg] = useState(DEFAULT_SWEEP);
+  const sweepCfg = DEFAULT_SWEEP;
 
   // Custom Gain state
   const [targetGainInput, setTargetGainInput] = useState<number>(10.0);
@@ -123,18 +121,14 @@ export default function BenchDashboard() {
   const [manualMux, setManualMux] = useState<'U4' | 'U6' | 'U7' | 'U8' | 'U2' | 'U10' | 'U9'>('U4');
   const [manualCh, setManualCh] = useState<number>(0);
 
-  // Calibration
-  const [calBenchGain, setCalBenchGain] = useState(100);
 
   // Console auto-scroll
-  const consoleEndRef = useRef<HTMLDivElement>(null);
+  const logPanel = useRef<HTMLDivElement>(null);
 
   // Computed metrics
   const computedGain = sweepData.length >= 2
     ? linregress(sweepData.map(p => p.vin), sweepData.map(p => p.vout))
     : null;
-  const gainDB = computedGain ? gainTodB(computedGain.slope) : null;
-  const slewRate = sweepData.length >= 2 ? estimateSlewRate(sweepData) : null;
 
   // ─── Serial line handler ────────────────────────────────────────────────────
   const handleSerialLine = useCallback((line: string) => {
@@ -226,7 +220,8 @@ export default function BenchDashboard() {
 
   // Auto-scroll console
   useEffect(() => {
-    consoleEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const panel = logPanel.current;
+    if (panel) panel.scrollTop = panel.scrollHeight;
   }, [logs.length]);
 
   // ─── Command senders ────────────────────────────────────────────────────────
@@ -283,7 +278,6 @@ export default function BenchDashboard() {
     send(JSON.stringify({ cmd: 'calib', action: 'read' }));
   };
 
-  const sendPing = () => send(JSON.stringify({ cmd: 'ping' }));
 
   // ─── CSV export ─────────────────────────────────────────────────────────────
   const exportCSV = () => {
@@ -357,7 +351,7 @@ export default function BenchDashboard() {
       legend: { labels: { color: '#94a3b8', font: { family: 'monospace', size: 10 } } },
       tooltip: {
         callbacks: {
-          label: (ctx: any) => `${ctx.dataset.label}: (${ctx.parsed.x.toFixed(3)}, ${ctx.parsed.y.toFixed(3)})`,
+          label: (ctx: import("chart.js").TooltipItem<"scatter">) => `${ctx.dataset.label}: (${ctx.parsed.x?.toFixed(3)}, ${ctx.parsed.y?.toFixed(3)})`,
         },
       },
     },
@@ -395,33 +389,27 @@ export default function BenchDashboard() {
   const inputCls = 'bg-slate-800 border border-slate-700 text-slate-200 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-500 font-mono';
   const btnCls = (variant: 'primary' | 'secondary' | 'danger' | 'ghost' = 'primary') =>
     clsx(
-      'text-xs font-bold uppercase px-4 py-2 rounded transition font-mono',
-      variant === 'primary' && 'bg-emerald-600 hover:bg-emerald-500 text-white',
+      'text-xs font-semibold px-4 py-2 rounded-md transition disabled:opacity-55 disabled:cursor-not-allowed',
+      variant === 'primary' && 'bg-[#55dfc3] hover:bg-[#87edd8] text-slate-950',
       variant === 'secondary' && 'bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600',
       variant === 'danger' && 'bg-rose-700 hover:bg-rose-600 text-white',
       variant === 'ghost' && 'border border-slate-700 hover:border-slate-500 text-slate-400 hover:text-slate-200',
     );
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 font-mono flex flex-col">
+    <main className="bench min-h-screen flex flex-col">
       {/* ── Header ── */}
       <header className="flex flex-wrap gap-2 justify-between items-center border-b border-slate-800 px-6 py-3 bg-slate-950/80 backdrop-blur sticky top-0 z-10">
-        <div>
-          <h1 className="text-lg font-black tracking-wider text-emerald-400">
-            ANALOGIC_VECTORTESTING
-            <span className="text-slate-600 ml-2 font-normal text-xs">// LM741 BENCH v2.0</span>
-          </h1>
-          <p className="text-[10px] text-slate-500">7x CD74HC4067 MUX Matrix | ADS1115 16-Bit ADC | ESP32 Wi-Fi & WebSerial</p>
-        </div>
+        <h1><span><Activity size={22}/></span>AnalogIC <small>LM741 Bench</small></h1>
         <div className="flex flex-wrap items-center gap-3">
           {!isConnected && (
-            <Link href="/simulate" className="bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold uppercase px-3 py-1.5 rounded">
-              Live Simulator
+            <Link href="/simulate" className="launch">
+              Live Simulator <ArrowUpRight size={15}/>
             </Link>
           )}
 
           {/* Transport Selector */}
-          <select
+          <select aria-label="Connection type"
             value={selectedTransport}
             disabled={isConnected}
             onChange={e => setSelectedTransport(e.target.value as TransportType)}
@@ -454,8 +442,8 @@ export default function BenchDashboard() {
                 ? (transport === 'mock' ? 'bg-purple-400 animate-pulse' : 'bg-emerald-400 animate-pulse')
                 : 'bg-slate-600')} />
             {isConnected
-              ? (transport === 'mock' ? 'SIMULATION ACTIVE (Hardware Bypassed)' : (portInfo ?? 'CONNECTED'))
-              : 'DISCONNECTED'}
+              ? (transport === 'mock' ? 'Simulated' : (portInfo ?? 'CONNECTED'))
+              : 'Disconnected'}
           </div>
 
           {/* Byte counters */}
@@ -473,7 +461,7 @@ export default function BenchDashboard() {
 
           {/* Emergency Safe Button */}
           <button onClick={sendEmergencySafe} className={btnCls('danger')}>
-            EMERGENCY SAFE
+            Emergency Safe
           </button>
         </div>
       </header>
@@ -484,39 +472,39 @@ export default function BenchDashboard() {
           <div className="flex items-center gap-2">
             <span className="flex h-2 w-2 rounded-full bg-purple-400 animate-ping" />
             <span className="font-bold tracking-wider uppercase text-[11px] text-purple-300">
-              In-Browser Circuit Simulation Mode Active
+              Bench simulator active
             </span>
             <span className="text-purple-400/90 text-[11px] hidden md:inline">
-              — Physical hardware bypassed. Real-time LM741 nodal transfer physics, KCL resistor attenuation, and ADS1115 ADC modeling active.
+              Hardware bypassed
             </span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[10px] bg-purple-900/90 border border-purple-600 px-2 py-0.5 rounded text-purple-200 font-mono">
-              Driverless Simulation Engine
+              Mock transport
             </span>
           </div>
         </div>
       )}
 
       {/* ── Live Telemetry Cards Bar ── */}
-      <section className="grid grid-cols-6 gap-3 px-6 py-4 border-b border-slate-800">
-        <MetricCard label="Vout (Reconstructed)" value={telemetry.vout.toFixed(2)} unit="V" color="text-cyan-400"
-          sub={telemetry.flags & FRAME_FLAGS.SATURATED ? 'SATURATED' : 'Linear region'} />
-        <MetricCard label="AIN0 (Scaled Vout)" value={telemetry.ain0.toFixed(3)} unit="V" color="text-slate-300"
+      <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 px-6 py-4 border-b border-slate-800">
+        <MetricCard label="Vout (Reconstructed)" value={!isConnected ? undefined : telemetry.vout.toFixed(2)} unit="V" color="text-cyan-400"
+          sub={!isConnected ? "Awaiting connection" : telemetry.flags & FRAME_FLAGS.SATURATED ? 'SATURATED' : 'Linear region'} />
+        <MetricCard label="AIN0 (Scaled Vout)" value={!isConnected ? undefined : telemetry.ain0.toFixed(3)} unit="V" color="text-slate-300"
           sub="Attenuated via U2" />
-        <MetricCard label="AIN1 (+Vin Node)" value={telemetry.ain1.toFixed(3)} unit="V" color="text-yellow-400"
+        <MetricCard label="AIN1 (+Vin Node)" value={!isConnected ? undefined : telemetry.ain1.toFixed(3)} unit="V" color="text-yellow-400"
           sub="Non-inverting input" />
-        <MetricCard label="AIN2 (-Vin Node)" value={telemetry.ain2.toFixed(3)} unit="V" color="text-emerald-400"
+        <MetricCard label="AIN2 (-Vin Node)" value={!isConnected ? undefined : telemetry.ain2.toFixed(3)} unit="V" color="text-emerald-400"
           sub="Inverting / Virtual GND" />
-        <MetricCard label="AIN3 (VoutAtten1)" value={telemetry.ain3 !== null ? telemetry.ain3.toFixed(3) : undefined} unit="V"
+        <MetricCard label="AIN3 (VoutAtten1)" value={!isConnected ? undefined : telemetry.ain3 !== null ? telemetry.ain3.toFixed(3) : undefined} unit="V"
           color="text-purple-400" sub={telemetry.ain3 === null ? 'SUPPRESSED (Safe)' : 'Feedback tap'} />
-        <MetricCard label="Operating Mode" value={mode} color="text-amber-400"
+        <MetricCard label="Operating Mode" value={isConnected ? mode : "Idle"} color="text-amber-400"
           sub={`Watchdog: ${isConnected ? 'OK (1 Hz)' : 'INACTIVE'}`} />
       </section>
 
       {/* ── Operational Topology Selector Bar ── */}
       <section className="flex items-center gap-2 px-6 py-2 border-b border-slate-800 bg-slate-900/50 flex-wrap">
-        <span className="text-[10px] text-slate-600 mr-2">CIRCUIT TOPOLOGY:</span>
+        <span className="text-[10px] text-slate-600 mr-2">Circuit topology</span>
         {[
           ['INVERTING', 'Inverting Amp'],
           ['NON_INVERTING', 'Non-Inverting'],
@@ -531,8 +519,8 @@ export default function BenchDashboard() {
             key={mKey}
             disabled={!isConnected}
             onClick={() => setCircuitMode(mKey.toLowerCase())}
-            className={clsx('text-[10px] font-bold px-3 py-1 rounded border uppercase transition',
-              modeColor(mKey), 'disabled:opacity-30 disabled:cursor-not-allowed')}
+            className={clsx('text-xs font-medium px-3 py-1.5 rounded-md border transition',
+              modeColor(mKey), 'disabled:opacity-65 disabled:cursor-not-allowed')}
           >
             {label}
           </button>
@@ -540,16 +528,16 @@ export default function BenchDashboard() {
       </section>
 
       {/* ── Main layout: Tabs + Console ── */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="benchBody flex flex-1 overflow-hidden">
         {/* Left column: Tabs */}
         <div className="flex-1 flex flex-col overflow-auto">
           {/* Tab bar */}
-          <div className="flex border-b border-slate-800 px-6 pt-3 gap-1">
+          <div className="benchTabs flex border-b border-slate-800 px-6 pt-3 gap-1 overflow-x-auto">
             {tabs.map(t => (
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={clsx('text-[11px] font-bold px-4 py-2 rounded-t border-b-2 transition',
+                className={clsx('text-xs whitespace-nowrap font-medium px-3 py-3 rounded-t border-b-2 transition',
                   activeTab === t.id
                     ? 'border-emerald-500 text-emerald-300 bg-slate-900'
                     : 'border-transparent text-slate-500 hover:text-slate-300')}
@@ -565,7 +553,7 @@ export default function BenchDashboard() {
             {/* ── TAB: Sweep & Plot ── */}
             {activeTab === 'sweep' && (
               <div className="space-y-6">
-                <SectionHeader title="DC Transfer Characterization Sweep" />
+                <SectionHeader title="DC transfer sweep" />
                 <div className="flex gap-4 items-end flex-wrap">
                   <button disabled={!isConnected || sweepRunning} onClick={sendSweep} className={btnCls('primary')}>
                     {sweepRunning ? 'Acquiring Sweep...' : 'Run Automated Sweep'}
@@ -582,13 +570,16 @@ export default function BenchDashboard() {
                 </div>
 
                 {/* Transfer curve chart */}
-                <SectionHeader title="Transfer Curve (Vout vs Vin)" badge={`${sweepData.length} pts`} />
+                <SectionHeader title="Transfer curve · Vout vs. Vin" badge={`${sweepData.length} pts`} />
                 <div className="bg-slate-900 border border-slate-800 rounded-lg p-4 h-80">
                   {sweepData.length > 0 ? (
                     <Scatter data={sweepChartData} options={chartOptions('Vin (V)', 'Vout (V)')} />
                   ) : (
-                    <div className="h-full flex items-center justify-center text-slate-700 text-sm">
-                      No data — connect and run a DC sweep to plot transfer characteristics
+                    <div className="emptyPlot">
+                      <ChartSpline size={36} strokeWidth={1.5}/>
+                      <b>{isConnected ? "Ready for a sweep" : "Connect to capture a transfer curve"}</b>
+                      <p>{isConnected ? "Run an automated sweep to plot output voltage against input voltage." : "Choose the mock bench, USB or Wi-Fi, then select Connect."}</p>
+                      {!isConnected && <Link href="/simulate">Open the standalone simulator <ArrowUpRight size={14}/></Link>}
                     </div>
                   )}
                 </div>
@@ -757,7 +748,7 @@ export default function BenchDashboard() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[10px] text-slate-500 mb-1 uppercase">Multiplexer Bank</label>
-                      <select value={manualMux} onChange={e => setManualMux(e.target.value as any)} className={inputCls + ' w-full'}>
+                      <select value={manualMux} onChange={e => setManualMux(e.target.value as typeof manualMux)} className={inputCls + ' w-full'}>
                         <option value="U4">U4 — Source Generator B (-Vin)</option>
                         <option value="U6">U6 — Level Attenuator B (-Vin)</option>
                         <option value="U7">U7 — Source Generator A (+Vin)</option>
@@ -814,12 +805,12 @@ export default function BenchDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {Object.entries(MEGA_PIN_MAP).map(([name, info]: any) => (
+                      {Object.entries(MEGA_PIN_MAP).map(([name, info]) => (
                         <tr key={name} className="border-b border-slate-800/50 hover:bg-slate-800/30">
                           <td className="p-3 text-emerald-400 font-bold">{name}</td>
-                          <td className="p-3 text-slate-300 font-mono">{info.s0 ?? '—'}</td>
-                          <td className="p-3 text-slate-300 font-mono">{info.s1 ?? '—'}</td>
-                          <td className="p-3 text-slate-300 font-mono">{info.s2 ?? '—'}</td>
+                          <td className="p-3 text-slate-300 font-mono">{"s0" in info ? info.s0 : '—'}</td>
+                          <td className="p-3 text-slate-300 font-mono">{"s1" in info ? info.s1 : '—'}</td>
+                          <td className="p-3 text-slate-300 font-mono">{"s2" in info ? info.s2 : '—'}</td>
                           <td className="p-3 text-slate-500">{info.note}</td>
                         </tr>
                       ))}
@@ -851,15 +842,16 @@ export default function BenchDashboard() {
         </div>
 
         {/* ── Right column: Serial console ── */}
-        <div className="w-96 flex flex-col border-l border-slate-800 bg-slate-950">
+        <div className="commLog flex flex-col border-l border-slate-800">
           <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-slate-900/50">
-            <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Communication Log</span>
+            <span className="text-xs font-semibold flex gap-2 items-center"><SquareTerminal size={16}/> Communication log</span>
             <div className="flex gap-2">
               <span className="text-[10px] text-slate-600">{logs.length} lines</span>
               <button onClick={clearLogs} className="text-[10px] text-slate-600 hover:text-slate-400 transition">Clear</button>
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 space-y-0.5 text-[10px] font-mono">
+          <div ref={logPanel} className="flex-1 overflow-y-auto p-3 space-y-0.5 text-[10px] font-mono">
+            {!logs.length && <div className="emptyLog"><Radio size={22}/>Waiting for messages</div>}
             {logs.map(log => {
               const tsStr = formatTs(log.ts % 86400000);
               const color = log.type === 'tx' ? 'text-sky-400'
@@ -875,7 +867,6 @@ export default function BenchDashboard() {
                 </div>
               );
             })}
-            <div ref={consoleEndRef} />
           </div>
           {/* Manual send */}
           <div className="p-3 border-t border-slate-800">
