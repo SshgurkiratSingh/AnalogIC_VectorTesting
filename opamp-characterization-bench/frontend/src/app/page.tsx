@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   Chart as ChartJS,
@@ -404,7 +405,7 @@ export default function BenchDashboard() {
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 font-mono flex flex-col">
       {/* ── Header ── */}
-      <header className="flex justify-between items-center border-b border-slate-800 px-6 py-3 bg-slate-950/80 backdrop-blur sticky top-0 z-10">
+      <header className="flex flex-wrap gap-2 justify-between items-center border-b border-slate-800 px-6 py-3 bg-slate-950/80 backdrop-blur sticky top-0 z-10">
         <div>
           <h1 className="text-lg font-black tracking-wider text-emerald-400">
             ANALOGIC_VECTORTESTING
@@ -412,19 +413,11 @@ export default function BenchDashboard() {
           </h1>
           <p className="text-[10px] text-slate-500">7x CD74HC4067 MUX Matrix | ADS1115 16-Bit ADC | ESP32 Wi-Fi & WebSerial</p>
         </div>
-        <div className="flex items-center gap-3">
-          {/* Quick Simulation Mode Button if not connected */}
+        <div className="flex flex-wrap items-center gap-3">
           {!isConnected && (
-            <button
-              onClick={async () => {
-                setSelectedTransport('mock');
-                await connect(115200, 'mock');
-              }}
-              className="bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold uppercase px-3 py-1.5 rounded transition font-mono flex items-center gap-1.5 shadow-sm shadow-purple-900/50"
-              title="Launch instant in-browser LM741 simulation without physical hardware"
-            >
-              <span>🧪</span> Run Simulation Mode
-            </button>
+            <Link href="/simulate" className="bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold uppercase px-3 py-1.5 rounded">
+              Live Simulator
+            </Link>
           )}
 
           {/* Transport Selector */}

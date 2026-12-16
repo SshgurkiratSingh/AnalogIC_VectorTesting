@@ -63,7 +63,12 @@ npm run dev
 ```
 
 1. Open **[http://localhost:3000](http://localhost:3000)** in Google Chrome, Microsoft Edge, or any modern browser.
-2. In the top navigation bar, click the purple **`[🧪 Run Simulation Mode]`** button (or ensure the transport dropdown is set to `In-Browser Simulator (Mock)` and click **Connect**).
+2. Click **Live Simulator** or open [the live lab](http://localhost:3000/simulate). Change the waveform, topology, feedback, load, rails or device parameters to recalculate the triggered scope. Try **Slew limiting** and **Hysteresis**, inspect a sample, or export the selected view as CSV or JSON. DC transfer supports all circuits. Bode plots apply to the linearized amplifier and open-loop modes.
+   - **Transistor SPICE** runs ngspice 46 locally in a WebAssembly worker. It uses 26 bipolar transistors based on the [classic 741 circuit](https://pallen.ece.gatech.edu/Academic/ECE_6412/Spring_2003/L220-ACAnalysisof741-2UP.pdf) with estimated device parameters and [TI LM741 typical values](https://www.ti.com/product/LM741) as targets. **Fast** retains the adjustable single-pole model. Neither mode reads hardware.
+   - Try **Noise floor** to see output fluctuations in µV with the mean removed. **Single** generates another realization. The scope adds random-phase bands derived from ngspice output noise at the DC operating point, from 1 Hz to the lesser of Nyquist and 10 MHz. This approximation cannot predict noise during nonlinear switching. Schmitt and rectifier modes omit noise and AC. CSV exports the displayed samples. SPICE JSON includes the deck and noise seed.
+   - Compare **Hot drift** at 25 and 85 °C. Added input offset drift is relative to 25 °C, on top of transistor temperature dependence. Junction temperature is specified directly. **Capacitive load** exercises output loading. Input, feedback and Miller capacitors are also adjustable. Actual process spread, package heating and board parasitics require hardware characterization.
+   - Run `node --test tests/*.test.mjs` in the frontend directory using Node 22.18+. The SPICE tests run the same WASM solver as the browser.
+   - To exercise the original bench commands instead, return to **Bench**, select **In-Browser Simulator (Mock)** and click **Connect**.
 3. The dashboard status indicator turns purple: **`SIMULATION ACTIVE (Hardware Bypassed)`**.
 4. **Try these simulation features:**
    - **DC Transfer Sweep:** Go to the *Sweep & Plot* tab, configure Start: `0.0 V`, Stop: `4.5 V`, Step: `0.05 V`, and click **Run DC Sweep**. Watch the simulated op-amp transfer curve plot in real time with automatic linear regression fit ($R^2 \approx 0.9999$).

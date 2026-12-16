@@ -1,0 +1,254 @@
+.lab {
+  --edge: #223449;
+  --mint: #4ee2ae;
+  max-width: 1800px;
+  width: 100%;
+  margin: 0 auto;
+  margin-top: 0;
+  padding: 18px 2vw 36px;
+  font: 14px system-ui;
+  color: #dae7f5;
+}
+.lab header,
+.lab .examples,
+.lab .toolbar,
+.lab .readout,
+.lab .limits {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lab header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--edge);
+  gap: 18px;
+}
+.lab h1 {
+  font-size: 21px;
+  font-weight: 650;
+  margin-right: auto;
+}
+.lab header span,
+.lab a {
+  color: var(--mint);
+  font-size: 13px;
+}
+.lab .examples {
+  margin: 16px 0;
+}
+.lab button,
+.lab select,
+.lab input[type="number"] {
+  background: #101f33;
+  border: 1px solid #31455d;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lab button:hover,
+.lab button[aria-pressed="true"] {
+  color: var(--mint);
+  background: #102e32;
+  border-color: #287468;
+}
+.lab button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lab .workspace {
+  display: grid;
+  grid-template-columns: clamp(245px, 20vw, 315px) minmax(0, 1fr) clamp(
+      245px,
+      20vw,
+      315px
+    );
+  gap: 14px;
+  align-items: start;
+}
+.lab article {
+  position: sticky;
+  top: 10px;
+  min-width: 0;
+}
+.lab section,
+.lab details {
+  border: 1px solid var(--edge);
+  background: #091422;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  padding: 16px;
+}
+.lab h2,
+.lab .examples small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a4b9cf;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lab h2 {
+  margin-bottom: 12px;
+}
+.lab select {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.lab .control {
+  display: grid;
+  grid-template-columns: 1fr 75px 37px;
+  gap: 5px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.lab input[type="number"] {
+  width: 100%;
+  text-align: right;
+  padding: 4px 5px;
+  appearance: textfield;
+  font-family: monospace;
+  cursor: text;
+}
+.lab input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.lab input[type="range"] {
+  width: 100%;
+  grid-column: 1/-1;
+  accent-color: var(--mint);
+  height: 12px;
+  cursor: pointer;
+}
+.lab small,
+.lab .limits,
+.lab p {
+  color: #98afc7;
+  font-size: 12px;
+}
+.lab .toolbar div {
+  flex: 1;
+}
+.lab .readout {
+  font: 13px monospace;
+  min-height: 52px;
+  padding: 8px 0;
+  justify-content: space-between;
+  color: #a7bed4;
+}
+.lab .plot {
+  height: clamp(245px, 39vh, 510px);
+  position: relative;
+  cursor: crosshair;
+  margin-bottom: 8px;
+}
+.lab .cursor {
+  position: absolute;
+  border-left: 1px dashed #a3b4c9;
+  pointer-events: none;
+}
+.lab .metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 5px;
+  font: 16px/1.6 monospace;
+}
+.lab .limits {
+  border-top: 1px solid var(--edge);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.lab strong {
+  color: #ffbc6b;
+}
+.lab summary {
+  cursor: pointer;
+  color: #a4b9cf;
+}
+.lab p {
+  margin-top: 10px;
+  line-height: 1.6;
+}
+@media (max-width: 1100px) {
+  .lab .workspace {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+  .lab article {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .lab .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 780px) {
+  .lab .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+  }
+  .lab article {
+    order: -1;
+    position: static;
+  }
+  .lab section {
+    padding: 12px;
+  }
+  .lab .toolbar,
+  .lab .examples {
+    gap: 5px;
+  }
+  .lab button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .lab .readout {
+    min-height: 84px;
+  }
+  .lab h1 {
+    font-size: 18px;
+  }
+}
+.lab .strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #94b4bc;
+  font: 11px monospace;
+  padding: 12px 0;
+  border-bottom: 1px solid #223449;
+}
+.lab .strip button {
+  font: 11px monospace;
+  padding: 5px;
+}
+.lab article section:first-child {
+  background: #02090c;
+  border: 2px solid #33444e;
+  box-shadow: inset 0 0 18px #000;
+  min-height: 340px;
+}
+.lab .plot {
+  background: radial-gradient(ellipse, #081c21, #02090c);
+}
+.lab .metrics {
+  color: #86efd6;
+  font-variant-numeric: tabular-nums;
+}
+.lab pre {
+  margin-top: 12px;
+  max-height: 300px;
+  overflow: auto;
+  font-size: 12px;
+}
+.lab header button,
+.lab .toolbar button {
+  border-radius: 4px;
+  box-shadow: 0 3px 0 #010711;
+}
+.lab h1 small {
+  letter-spacing: 0.13em;
+}
