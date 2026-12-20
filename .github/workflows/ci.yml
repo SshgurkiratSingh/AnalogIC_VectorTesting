@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  firmware-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run native firmware unit tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -DHOST_TEST -I firmware/include -I firmware/src \
+            firmware/test/unity.c firmware/src/model.cpp firmware/src/mux.cpp \
+            firmware/test/test_phase1.cpp -o /tmp/test_phase1
+          /tmp/test_phase1
+
+          g++ -std=c++11 -Wall -Wextra -DHOST_TEST -I firmware/include -I firmware/src \
+            firmware/test/unity.c firmware/src/model.cpp firmware/src/mux.cpp \
+            firmware/src/ads.cpp firmware/src/calib.cpp firmware/src/safety.cpp \
+            firmware/test/test_phase2.cpp -o /tmp/test_phase2
+          /tmp/test_phase2
+
+          g++ -std=c++11 -Wall -Wextra -DHOST_TEST -I firmware/include -I firmware/src \
+            firmware/test/unity.c firmware/src/model.cpp firmware/src/mux.cpp \
+            firmware/src/ads.cpp firmware/src/calib.cpp firmware/src/safety.cpp \
+            firmware/src/modes.cpp firmware/src/proto.cpp \
+            firmware/test/test_phase3.cpp -o /tmp/test_phase3
+          /tmp/test_phase3
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opamp-characterization-bench/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: opamp-characterization-bench/frontend/package-lock.json
+      - run: npm ci
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: node --test tests/*.test.mjs
